@@ -158,15 +158,15 @@ details::details-content { opacity: 0; transition: opacity 0.22s ease-out; }
 details[open]::details-content { opacity: 1; }
 
 .cinemas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.cinemas--scroll { grid-template-columns: none; grid-template-rows: repeat(3, 64px); grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
-.cinemas--scroll::-webkit-scrollbar { height: 6px; }
-.cinemas--scroll::-webkit-scrollbar-thumb { border-radius: 6px; background: var(--line); }
+.cinemas--scroll { grid-template-columns: none; grid-template-rows: repeat(3, 64px); grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cinemas--scroll::-webkit-scrollbar { display: none; }
 .cinemas--scroll .cinema { width: 100%; scroll-snap-align: start; }
 .cinema { --x: calc(100% - 88px); display: grid; grid-template-columns: 1fr 88px; align-items: center; height: 64px; border-radius: 16px; background: var(--card); -webkit-mask: radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000); mask-composite: intersect; }
 .cinema:focus-visible { outline-offset: -4px; }
 .cinema[aria-pressed='true']:focus-visible { outline-color: var(--on); }
 .cinema span { display: flex; align-items: center; gap: 12px; padding: 0 16px; font-weight: 600; font-size: 1.125rem; }
 .cinema span:has(.cinema-logo) { gap: 8px; }
+.cinemas--scroll .cinema span { font-size: 1rem; line-height: 1.2; }
 .cinema-logo { flex: none; width: 28px; height: 28px; border-radius: 7px; }
 .cinema-logo[src] { padding: 2px; background: #fff; color-scheme: light; object-fit: contain; }
 .cinema-logo--helios { display: block; background: var(--helios-logo-image) center / contain no-repeat; }
@@ -174,8 +174,7 @@ details[open]::details-content { opacity: 1; }
 .cinema small { margin-top: 3px; }
 .cinema[aria-pressed='true'] b { border-color: color-mix(in srgb, var(--on) 56%, transparent); }
 .cinema-settings__intro { margin-top: 12px; color: var(--muted); }
-.cinema-city-select { align-items: stretch; flex-direction: column; gap: 4px; margin-top: 20px; }
-.cinema-city-select select { width: 100%; min-width: 0; border: 0; background: transparent; color: inherit; font-size: 1.0625rem; }
+.cinema-city-select { justify-content: space-between; margin-top: 20px; }
 .cinema-settings__section { margin-top: 28px; }
 .cinema-settings__heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .cinema-settings__heading p { margin-top: 4px; color: var(--muted); }
@@ -196,15 +195,25 @@ details[open]::details-content { opacity: 1; }
 #controls > .tools .option { min-height: 46px; padding: 5px 10px; font-size: 0.875rem; }
 #controls > .tools .option svg { width: 20px; height: 20px; }
 #controls > .tools .option small { display: inline; margin-right: 4px; font-size: 0.75rem; line-height: 1.15; }
-.minis { display: none; flex: 0 1 218px; min-width: 0; max-width: 218px; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.minis { display: none; flex: 0 1 218px; min-width: 0; grid-auto-flow: column; grid-auto-columns: calc((100% - 6px) / 2); gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .minis::-webkit-scrollbar { display: none; }
-.is-stuck .minis { display: flex; }
-.mini { flex: none; width: max-content; min-width: 50px; max-width: 128px; height: 46px; padding-inline: 6px; border-radius: 12px; background: var(--card); display: grid; grid-template-rows: 24px minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; font-size: 0.625rem; font-weight: 600; line-height: 1.05; }
-.mini__icon { position: relative; width: 24px; height: 24px; display: grid; place-items: center; overflow: visible; }
-.mini__icon svg { width: 20px; height: 20px; }
-.mini__count { position: absolute; top: -3px; right: -9px; z-index: 1; min-width: 14px; height: 14px; padding: 0 3px; border: 1px solid var(--bg); border-radius: 999px; background: var(--blue); color: var(--on); font-size: 0.5625rem; font-weight: 700; line-height: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.is-stuck .minis { display: grid; }
+.mini { min-width: 0; height: 46px; padding: 0 6px; border-radius: 12px; background: var(--card); display: grid; align-content: center; justify-items: center; gap: 2px; scroll-snap-align: start; font-size: 0.625rem; font-weight: 600; line-height: 1.05; }
+.mini__top { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mini__top svg { width: 16px; height: 16px; }
 .mini__name { min-width: 0; max-width: 100%; display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
-.mini .cinema-logo { width: 22px; height: 22px; padding: 1px; border-radius: 5px; }
+.mini .cinema-logo { width: 16px; height: 16px; padding: 1px; border-radius: 4px; }
+
+/* kropki: ile jest stron listy i która jest widoczna */
+.dots { display: flex; justify-content: center; margin: 2px 0 -10px; }
+.dots button { padding: 9px 4px; }
+.dots button::before { content: ''; display: block; width: 7px; height: 7px; border-radius: 4px; background: var(--muted); opacity: 0.45; transition: width 0.2s, height 0.2s, opacity 0.2s; }
+.dots .is-active::before { width: 18px; background: var(--accent); opacity: 1; }
+.dots--y { flex: none; flex-direction: column; margin: 0 -8px 0 0; }
+.dots--y button { padding: 3px 8px; }
+.dots--y .is-active::before { width: 7px; height: 18px; }
+.scroll-list { display: flex; width: 100%; }
+.scroll-list > :first-child { flex: 1; min-width: 0; }
 
 /* jeden rząd, przewijany palcem aż do krawędzi ekranu */
 .days { position: relative; display: flex; gap: 8px; margin: 20px calc(var(--pad) * -1) 0; padding: 0 var(--pad); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -245,12 +254,25 @@ details[open]::details-content { opacity: 1; }
 .btn--wide { width: 100%; margin-top: 12px; }
 
 /* ───────── Bilety ───────── */
-.ticket { display: flex; flex-direction: column; min-width: 0; width: 100%; }
+.ticket { position: relative; display: flex; flex-direction: column; min-width: 0; width: 100%; }
+/* niski pasek z filmem, przyklejony pod nagłówkiem, gdy góra karty odjedzie; leży nad kartą, więc nie przesuwa seansów */
+.ticket__track { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ticket__stuck { position: sticky; top: calc(var(--safe-t) + var(--bar-h, 132px)); display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 2px dashed var(--line); border-radius: 0 0 18px 18px; background: var(--card); box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.3); visibility: hidden; }
+.ticket__stuck.is-on { visibility: visible; pointer-events: auto; }
+.ticket__stuck .poster { width: 40px; height: 58px; border-radius: 6px; }
+.ticket__stuck-body { flex: 1; min-width: 0; }
+.ticket__stuck :is(b, .meta) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket__stuck b { font-size: 1rem; line-height: 1.2; }
+.ticket__stuck .meta { margin-top: 2px; font-size: 0.75rem; }
+.ticket__stuck .rate { flex-wrap: nowrap; gap: 12px; margin-top: 2px; font-size: 0.8125rem; }
+.ticket__stuck .rate small { display: none; }
 .ticket__top { display: block; flex: 1; padding: 14px; border-radius: 18px 18px 0 0; background: var(--card); -webkit-mask: radial-gradient(circle 9px at 0 100%, #0000 97%, #000), radial-gradient(circle 9px at 100% 100%, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 100%, #0000 97%, #000), radial-gradient(circle 9px at 100% 100%, #0000 97%, #000); mask-composite: intersect; }
 .ticket__bottom { position: relative; display: block; padding: 14px; border-radius: 0 0 18px 18px; background: var(--card); -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000), radial-gradient(circle 9px at 100% 0, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000), radial-gradient(circle 9px at 100% 0, #0000 97%, #000); mask-composite: intersect; }
 .ticket__bottom::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 2px dashed var(--line); }
 .ticket__summary { margin: 0 0 8px; color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
-.ticket__cinemas--scroll { max-height: 320px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+.ticket__cinemas--scroll { max-height: 320px; overflow: hidden auto; overscroll-behavior-y: contain; scrollbar-width: none; }
+.ticket__cinemas--scroll::-webkit-scrollbar { display: none; }
+.ticket__cinemas--scroll .times { margin: 0; padding: 0; }
 .ticket__cinemas--scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .ticket__cinema-group { display: flow-root; }
 .ticket [data-open] { cursor: pointer; }
@@ -399,9 +421,11 @@ details[open]::details-content { opacity: 1; }
 .tile .poster { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 14px; }
 .tile h3 { margin-top: 10px; font-size: 0.9375rem; letter-spacing: -0.015em; }
 .tile .meta { margin-top: 3px; }
-.premiere__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 0.875rem; }
-.premiere__cinemas { display: flex; flex-wrap: wrap; gap: 8px 12px; }
-.premiere__cinema { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.premiere__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 110px; font-size: 0.875rem; }
+.premiere__cinemas { display: grid; grid-auto-rows: 24px; gap: 8px; }
+.premiere__cinemas--scroll { max-height: 88px; overflow: hidden auto; scroll-snap-type: y proximity; scrollbar-width: none; }
+.premiere__cinemas--scroll::-webkit-scrollbar { display: none; }
+.premiere__cinema { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; scroll-snap-align: start; }
 .premiere__cinema .cinema-logo { width: 20px; height: 20px; border-radius: 5px; }
 .premiere__foot .meta { margin: 0; }
 

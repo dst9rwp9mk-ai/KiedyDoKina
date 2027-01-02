@@ -20,6 +20,8 @@ Repertuary kin z całej Polski w jednym miejscu. Katalog obejmuje 207 kin w 92 m
   także przy grupach seansów.
   Godziny pokazują format i wersję językową, a karta filmu dodatkowo salę. Wyszukiwarka po tytule,
   reżyserze i obsadzie, sortowanie oraz układ listy albo plakatów.
+  Przy przewijaniu seansów pod nagłówkiem zostaje pasek z plakatem, tytułem i ocenami filmu.
+  Gdy kin jest więcej, niż mieści ekran, kropki przy liście pokazują, że można ją przewinąć i gdzie się jest.
 - **Filtry** — panel z dolnego menu: pora dnia, wersja językowa, format (2D/3D/IMAX/Dream/Atmos),
   minimalna ocena, rodzaj, ulubione, gatunek.
 - **Premiery** — lista albo kalendarz miesięczny z logotypami kin przy ich nazwach i liczbą osób, które chcą zobaczyć film.

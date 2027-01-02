@@ -1,6 +1,7 @@
 // Trójkino — logika strony. Bez zależności i bez kroku budowania: czyste moduły ES.
 import { accentHtml, applyAccent, bindWheel, setAccent } from './accent.js';
 import { EXACT_LABELS, LABELS, exactLabelKey, labelKind } from './labels.js';
+import { bindDots, refreshDots } from './scroll-dots.js';
 import { filterByCityAndCinemas, selectCinemasInCity } from './screenings.js';
 import { addTicket, exportTickets, getTicketPoster, hasTicket, importTickets, removeTicket, setTicketDay, setTicketMonth, setTicketView, setWatched, ticketKey, ticketsHtml, toggleTicketStats, updateTicketMonthsSticky } from './tickets.js';
 import { $, $$, MON, MON_GEN, NOW, TODAY, WD_LONG, addDays, dayLong, dayShort, diffDays, esc, img, mins, nf, norm, nowWarsaw, parts, plural, reduced, relDay, setHtml, store, tick } from './util.js';
@@ -308,6 +309,7 @@ const rateLine = (f, linked = false) => {
   }).join('')}</p>` : '';
 };
 
+const DOTS_Y = '<div class="dots dots--y" aria-hidden="true" hidden></div>';
 const PER_CINEMA = 3; // tyle najbliższych godzin na kino pokazuje karta, gdy wybrane są wszystkie dni
 function filmCard({ f, shows: list }, day) {
   const all = day === 'all';
@@ -325,6 +327,10 @@ function filmCard({ f, shows: list }, day) {
   ])];
   const badges = mine + statusBadge(f, day) + tagBadges(tags).slice(0, 3).join('');
   return `<article class="ticket ${mine ? 'ticket--mine' : ''}" data-id="${f.id}">
+    <div class="ticket__track" aria-hidden="true"><div class="ticket__stuck" data-open="${f.id}">
+      <span class="poster">${img(f.poster)}</span>
+      <div class="ticket__stuck-body"><b>${esc(f.title)}</b><span class="meta">${filmMeta(f)}</span>${rateLine(f)}</div>
+    </div></div>
     <div class="ticket__top film" data-open="${f.id}">
       <div class="poster">${img(f.poster)}</div>
       <div class="film__body">
@@ -335,7 +341,7 @@ function filmCard({ f, shows: list }, day) {
       </div>
       ${favBtn(f.id)}
     </div>
-    <div class="ticket__bottom"><p class="ticket__summary">${screeningSummary(list)}</p><div class="ticket__cinemas${scrollCinemas ? ' ticket__cinemas--scroll' : ''}" role="region" aria-label="${scrollCinemas ? 'Seanse w kinach, przewiń pionowo aby zobaczyć kolejne' : 'Seanse w kinach'}"${scrollCinemas ? ' tabindex="0"' : ''}>${times}</div>${more}</div>
+    <div class="ticket__bottom"><p class="ticket__summary">${screeningSummary(list)}</p><div class="scroll-list"><div class="ticket__cinemas${scrollCinemas ? ' ticket__cinemas--scroll' : ''}" role="region" aria-label="${scrollCinemas ? 'Seanse w kinach, przewiń pionowo aby zobaczyć kolejne' : 'Seanse w kinach'}"${scrollCinemas ? ' tabindex="0" data-dots="y" data-dots-max="3"' : ''}>${times}</div>${scrollCinemas ? DOTS_Y : ''}</div>${more}</div>
   </article>`;
 }
 const filmTile = ({ f, shows: list }, day) => {
@@ -449,7 +455,7 @@ function miniCinemasHtml(day) {
   const { counts, total } = cinemaShowCounts(day);
   const mini = (id, name, label, on, count) => {
     const description = `${label}, ${showCount(count)}`;
-    return `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(description)}" title="${esc(description)}"><span class="mini__icon">${cinemaIcon(id)}<b class="mini__count" aria-hidden="true">${nf.format(count)}</b></span><span class="mini__name">${esc(name)}</span></button>`;
+    return `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(description)}" title="${esc(description)}"><span class="mini__top">${cinemaIcon(id)}<b aria-hidden="true">${nf.format(count)}</b></span><span class="mini__name">${esc(name)}</span></button>`;
   };
   const allLabel = `Wszystkie kina w mieście ${S.city}`;
   return mini('all', 'Kina', allLabel, S.allCinemas, total) + orderedCityCinemas(counts)
@@ -464,6 +470,19 @@ function updateStuckBar() {
   const stuck = !bar.closest('[hidden]') && bar.getBoundingClientRect().top <= safeTop + 1;
   bar.classList.toggle('is-stuck', stuck);
   $('#q').placeholder = stuck ? 'Szukaj' : 'Szukaj filmu lub aktora';
+}
+/** Gdy góra karty schowa się pod przyklejonym paskiem, jej miejsce zajmuje niski pasek z filmem. */
+function updateStuckFilms() {
+  if (S.view !== 'repertuar') return;
+  const bar = $('#bar');
+  document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+  const barBottom = bar.getBoundingClientRect().bottom;
+  const states = $$('.ticket__stuck').map((film) => {
+    const card = film.closest('.ticket');
+    const covered = $('.ticket__top', card).getBoundingClientRect().bottom <= barBottom + film.offsetHeight;
+    return [film, covered && card.getBoundingClientRect().bottom > barBottom];
+  });
+  for (const [film, on] of states) film.classList.toggle('is-on', on);
 }
 /** Po zmianie dnia, kina albo hasła z przyklejonego paska pokazujemy początek nowej listy. */
 function toResults() {
@@ -488,8 +507,9 @@ function renderCinemaSettings() {
     </button>`).join('');
   $('#view-kina').innerHTML = `<h1>Kina</h1>
     <p class="cinema-settings__intro">Wybierz miasto, a następnie kina, które chcesz mieć dostępne w repertuarze. Ustawienia dotyczą jednego miasta naraz.</p>
-    <label class="option cinema-city-select"><span>Miasto</span><select id="cinema-city" aria-label="Wybierz miasto"><option value="">Wybierz miasto</option>${cityOptions}</select></label>
-    ${S.city ? `<section class="cinema-settings__section">
+    <label class="option cinema-city-select"><span>Wybierz miasto</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="cinema-city" aria-label="Wybierz miasto"><option value="">Wybierz miasto</option>${cityOptions}</select></label>
+    ${S.city ? `<button class="btn btn--p btn--wide" data-view="repertuar">Przejdź do repertuaru</button>
+    <section class="cinema-settings__section">
       <div class="cinema-settings__heading"><div><h2>Kina — ${esc(S.city)}</h2><p>Wybrano ${selectedCount} z ${choices.length} kin</p></div>
         <div class="cinema-settings__actions"><button class="btn" data-managed-all="all">Wybierz wszystkie</button><button class="btn" data-managed-all="none">Wyczyść wybór</button></div>
       </div>
@@ -564,6 +584,8 @@ function renderResults() {
   const root = $('#results');
   root.dataset.layout = S.layout;
   setHtml(root, resultsHtml(list, day));
+  refreshDots();
+  updateStuckFilms();
 }
 function resultsHtml(list, day) {
   if (!S.city) return '<div class="empty"><h3>Wybierz miasto i kina</h3><p>Repertuar nie łączy kin z różnych miast.</p><button class="btn btn--p btn--wide" data-view="kina">Wybierz miasto</button></div>';
@@ -625,15 +647,16 @@ function premiereCard(u) {
   const filmId = u.filmId || u.id;
   const cinemas = u.where.map((id) => `<span class="premiere__cinema">${cinemaIcon(id)}${esc(shortCinema(id))}</span>`).join('');
   const poster = f?.poster || u.poster;
+  const scrollable = u.where.length > 3;
   return `<article class="ticket premiere">
     <div class="ticket__top film" data-open="${filmId}">
       <span class="poster">${img(poster)}</span>
-      <span class="film__body"><h3>${esc(u.title)}</h3>
+      <span class="film__body"><h3><button data-open="${filmId}">${esc(u.title)}</button></h3>
         <span class="meta">${esc([(u.genres || []).slice(0, 2).join(', '), u.directors?.[0] && `reż. ${u.directors[0]}`].filter(Boolean).join(', '))}</span>
         ${sale ? `<span class="badges"><span class="badge badge--on">${sale}</span></span>` : ''}</span>
       ${favBtn(filmId)}
     </div>
-    <button class="ticket__bottom premiere__foot" data-open="${filmId}"><span class="premiere__cinemas">${cinemas}</span>${want ? `<span class="meta">Chce zobaczyć: ${nf.format(want)}</span>` : ''}</button>
+    <div class="ticket__bottom premiere__foot" data-open="${filmId}"><div class="scroll-list"><div class="premiere__cinemas${scrollable ? ' premiere__cinemas--scroll' : ''}"${scrollable ? ' role="region" aria-label="Kina, przewiń pionowo aby zobaczyć kolejne" tabindex="0" data-dots="y" data-dots-max="3"' : ''}>${cinemas}</div>${scrollable ? DOTS_Y : ''}</div>${want ? `<span class="meta">Chce zobaczyć: ${nf.format(want)}</span>` : ''}</div>
   </article>`;
 }
 function renderPremieres() {
@@ -660,6 +683,7 @@ function renderPremieres() {
   const empty = '<div class="empty"><h3>Brak zapowiedzi w wybranych kinach</h3><button class="btn btn--p btn--wide" data-view="kina">Zmień wybór kin</button></div>';
   $('#view-premiery').innerHTML = `<h1>Premiery</h1>${groups.size ? `<div class="premiere-tools"><div class="premiere-current" id="premiere-current"></div></div>${body}` : empty}`;
   updatePremiereSticky();
+  refreshDots();
 }
 
 /* ───────── Widok: bilety ───────── */
@@ -1376,6 +1400,7 @@ function bind() {
     cancelAnimationFrame(stuckFrame);
     stuckFrame = requestAnimationFrame(() => {
       updateStuckBar();
+      updateStuckFilms();
       updatePremiereSticky();
       if (S.view === 'bilety') updateTicketMonthsSticky();
     });
@@ -1383,6 +1408,7 @@ function bind() {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   addEventListener('resize', updateDescriptionToggle);
+  bindDots();
   document.addEventListener('toggle', (e) => {
     const group = e.target;
     if (!(group instanceof HTMLDetailsElement)) return;
@@ -1420,6 +1446,7 @@ function bind() {
     }
   }, true);
   document.addEventListener('click', (e) => {
+    if (e.target.closest('.dots')) return;
     const t = e.target.closest('[data-view],[data-day],[data-cinema],[data-managed-cinema],[data-managed-all],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,#appearance-reset,[data-mode],[data-score-type],[data-toggle],[data-appearance-pref],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-label-cinema]');
     if (!t) return;
     const d = t.dataset;

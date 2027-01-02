@@ -42,7 +42,8 @@
   <main id="main">
     <section class="view" id="view-repertuar" aria-label="Repertuar">
       <div id="controls" hidden>
-        <div class="cinemas" id="cinemas" role="group" aria-label="Kino"></div>
+        <div class="cinemas" id="cinemas" data-dots="x" role="group" aria-label="Kino"></div>
+        <div class="dots" aria-hidden="true" hidden></div>
         <div class="bar" id="bar">
           <div class="bar__row">
             <label class="option">
@@ -83,8 +84,8 @@
   </main>
 
   <nav class="tabs" id="tabs" aria-label="Menu" hidden>
-    <button class="tab" data-view="repertuar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM5 9h14M8 3v4M16 3v4"/><text class="calendar-day-icon" id="repertoire-day" x="12" y="18">1</text></svg>Repertuar</button>
     <button class="tab" data-view="kina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg>Kina</button>
+    <button class="tab" data-view="repertuar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM5 9h14M8 3v4M16 3v4"/><text class="calendar-day-icon" id="repertoire-day" x="12" y="18">1</text></svg>Repertuar</button>
     <button class="tab" id="filters-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtry<b id="filters-n" hidden></b></button>
     <button class="tab" data-view="premiery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.600 5.600 6 .8-4.400 4.200 1.100 6-5.300-3-5.300 3 1.100-6L3.400 9.400l6-.8z"/></svg>Premiery</button>
     <button class="tab" data-view="bilety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14.500 6v2.500M14.500 11v2M14.500 15.500V18"/></svg>Bilety</button>
