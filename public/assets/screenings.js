@@ -10,3 +10,10 @@ export function filterByCityAndCinemas(screenings, cinemas, city, selectedCinema
   if (allCinemas) return inCity;
   return selectedCinemas.size ? filterBySelectedCinemas(inCity, selectedCinemas) : [];
 }
+
+export function selectCinemasInCity(cinemaIds, cinemas, city, selectedCinemas, screeningCinemas = null) {
+  if (!city || !selectedCinemas.size) return [];
+  return [...new Set(cinemaIds)].filter((id) =>
+    cinemas[id]?.city === city && selectedCinemas.has(id) && (!screeningCinemas || screeningCinemas.has(id)),
+  );
+}

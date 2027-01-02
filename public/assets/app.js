@@ -1,8 +1,7 @@
 // Trójkino — logika strony. Bez zależności i bez kroku budowania: czyste moduły ES.
 import { accentHtml, applyAccent, bindWheel, setAccent } from './accent.js';
 import { EXACT_LABELS, LABELS, exactLabelKey, labelKind } from './labels.js';
-import { premiereCalendar } from './premieres.js';
-import { filterByCityAndCinemas } from './screenings.js';
+import { filterByCityAndCinemas, selectCinemasInCity } from './screenings.js';
 import { addTicket, exportTickets, getTicketPoster, hasTicket, importTickets, removeTicket, setTicketDay, setTicketMonth, setTicketView, setWatched, ticketKey, ticketsHtml, toggleTicketStats, updateTicketMonthsSticky } from './tickets.js';
 import { $, $$, MON, MON_GEN, NOW, TODAY, WD_LONG, addDays, dayLong, dayShort, diffDays, esc, img, mins, nf, norm, nowWarsaw, parts, plural, reduced, relDay, setHtml, store, tick } from './util.js';
 
@@ -27,11 +26,8 @@ const S = {
   ticketToday: false,
   sort: store.get('sort', 'pop'),
   layout: (store.get('layout', 'tiles') === 'list' ? 'tiles' : store.get('layout', 'tiles')),
-  calendarMonth: store.get('repertoireMonth', ''),
   q: '',
   favs: new Set(store.get('favs', [])),
-  premMode: store.get('premMode', 'list'), // list | month
-  premDay: store.get('premDay', null), // dzień wybrany w kalendarzu premier
   showWatched: false,
   hidden: new Set(store.get('hidden', [])), // wyłączone w Ustawieniach: widoki, logotypy albo etykiety i ich seanse
   scoreType: store.get('scoreType', 'audience') === 'critics' ? 'critics' : 'audience',
@@ -44,7 +40,7 @@ const APPEARANCE_PREFERENCES = {
   density: { attribute: 'density', values: ['comfortable', 'compact'], fallback: 'comfortable' },
   motion: { attribute: 'motion', values: ['system', 'reduced'], fallback: 'system' },
 };
-const APPEARANCE_TOGGLES = ['glass', 'hero', 'cinemaLogos', 'fwLogo', 'mcLogo'];
+const APPEARANCE_TOGGLES = ['glass', 'hero', 'cinemaLogos'];
 const labelShown = (kind) => shown('labels') && shown(`label:${kind}`);
 const selectedScore = (film, source) => {
   const audience = S.scoreType === 'audience';
@@ -77,7 +73,6 @@ const LAYOUTS = [
   ['list', 'Lista', 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01'],
   ['tiles', 'Kafelki', 'M4 5h5v5H4zM4 14h5v5H4zM13 7h7M13 16h7'],
   ['grid', 'Plakaty', 'M4 5h5v5H4zM4 14h5v5H4zM13 7h7M13 16h7'],
-  ['calendar', 'Kalendarz', 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 18h2M14 18h2'],
 ];
 const shortCinema = (id) => (id === 'gcf' ? 'GCF Gdynia' : CIN[id].name);
 const showCount = (n) => `${nf.format(n)} ${plural(n, 'seans', 'seanse', 'seansów')}`;
@@ -87,7 +82,6 @@ const screeningSummary = (shows) => {
 };
 const titles = (n) => `${n} ${plural(n, 'tytuł', 'tytuły', 'tytułów')}`;
 if (!LAYOUTS.some(([key]) => key === S.layout)) S.layout = 'list';
-if (typeof S.calendarMonth !== 'string') S.calendarMonth = '';
 
 /* ───────── Przygotowanie danych ───────── */
 function prepare(data) {
@@ -225,27 +219,9 @@ const filterCount = () => S.fmt.size + S.lang.size + S.tod.size + S.genres.size 
 
 /* ───────── Klocki HTML ───────── */
 const fmtRate = (r) => r.toFixed(1).replace('.', ',');
-const SOURCE_LOGOS = { fw: 'filmweb-logo.png', mc: 'metacritic-logo.png' };
-const sourceLogo = (key, extraClass = '') =>
-  key !== 'rt' && shown(`${key}Logo`) ? `<img class="source-logo source-logo--${key} ${extraClass}" src="assets/${SOURCE_LOGOS[key]}" alt="">` : '';
-const RT_ICON_ASSETS = {
-  critics: { positive: 'rt-tomatometer-fresh.svg', negative: 'rt-tomatometer-rotten.svg' },
-  audience: { positive: 'rt-popcornmeter-upright.svg', negative: 'rt-popcornmeter-spilled.svg' },
-};
-const rtScoreIcon = (meter, score) => {
-  if (score == null) return '';
-  const sentiment = score >= 60 ? 'positive' : 'negative';
-  const description = meter === 'critics'
-    ? sentiment === 'positive' ? 'Świeży pomidor' : 'Zgniły pomidor'
-    : sentiment === 'positive' ? 'Pełny popcorn' : 'Rozsypany popcorn';
-  return `<img class="rt-score-icon" src="assets/${RT_ICON_ASSETS[meter][sentiment]}" alt="${description}">`;
-};
-const scoreSourceIcon = (key, film) => key === 'rt'
-  ? `<span class="rt-score-icons">${rtScoreIcon('critics', film.rt?.tomatometer)}${rtScoreIcon('audience', film.rt?.popcornmeter)}</span>`
-  : sourceLogo(key);
-const scoreTabIcon = (key) => key === 'rt'
-  ? '<img class="rt-score-icon" src="assets/rt-tomatometer-fresh.svg" alt="">'
-  : sourceLogo(key);
+const ratingEmoji = (emoji) => `<span class="rating-emoji" aria-hidden="true">${emoji}</span>`;
+const scoreSourceIcon = (key) => ratingEmoji(key === 'rt' ? '🍅🍿' : '⭐');
+const scoreTabIcon = (key) => ratingEmoji(key === 'rt' ? '🍅' : '⭐');
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.700c0 5.600-7.500 10.200-7.500 10.200z"/></svg>';
 const CALENDAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M12 12.500v5M9.500 15h5"/></svg>';
 const TICKET_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14.500 6v2.500M14.500 11v2M14.500 15.500V18"/></svg>';
@@ -316,13 +292,14 @@ const rateLine = (f, linked = false) => {
     },
     {
       key: 'rt',
-      value: rtScore != null ? `${rtScoreIcon(rtMeter, rtScore)} ${rtScore}%` : null,
+      value: rtScore != null ? `${rtScore}%` : null,
       ariaValue: rtScore != null ? `${S.scoreType === 'critics' ? 'krytycy' : 'widzowie'} ${rtScore}%` : '',
       name: 'Rotten Tomatoes',
     },
   ].filter(({ key, value }) => shown(key) && value != null);
   return rates.length ? `<p class="rate">${rates.map(({ key, value, name, ariaValue }) => {
-    const content = `${sourceLogo(key)}${value} <small>${name}</small>`;
+    const icon = key === 'rt' ? (rtMeter === 'critics' ? '🍅' : '🍿') : '⭐';
+    const content = `${ratingEmoji(icon)}${value} <small>${name}</small>`;
     const ariaLabel = `${name}: ${ariaValue || value}`;
     return linked && f[key]?.url
       ? `<a class="rate__item" href="${esc(f[key].url)}" target="_blank" rel="noopener" aria-label="${ariaLabel} — otwórz stronę">${content} ${EXT}</a>`
@@ -450,12 +427,12 @@ function cinemaIcon(id) {
 }
 /** Małe kafelki kin w przyklejonym pasku. */
 function miniCinemasHtml() {
-  const mini = (id, short, label, on) => `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(label)}">${cinemaIcon(id)}<span>${esc(short)}</span></button>`;
+  const mini = (id, name, label, on) => `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${cinemaIcon(id)}<span>${esc(name)}</span></button>`;
   if (!S.city) return '';
   const allLabel = `Wszystkie kina w mieście ${S.city}`;
   return mini('all', 'Kina', allLabel, S.allCinemas) + cityCinemas()
     .filter((cinema) => S.availableCinemas.has(cinema.id))
-    .map((cinema) => mini(cinema.id, shortCinema(cinema.id).split(' ')[0], shortCinema(cinema.id), !S.allCinemas && S.cinemas.has(cinema.id)))
+    .map((cinema) => mini(cinema.id, cinema.name, cinema.name, !S.allCinemas && S.cinemas.has(cinema.id)))
     .join('');
 }
 /** Gdy duże kafelki kin odjadą nad krawędź, przyklejony pasek pokazuje małe. */
@@ -549,54 +526,6 @@ function renderControls() {
   $('#sort [value="rate"]').disabled = !shown('fw') && !shown('mc') && !shown('rt');
   $('#sort').value = S.sort;
 }
-function repertoireCalendar(day, list) {
-  const months = [...new Set(DAYS.map((date) => date.slice(0, 7)))].sort();
-  if (!months.length) return '<div class="empty"><h3>Nic tu nie gra</h3></div>';
-  const targetMonth = day === 'all' ? S.calendarMonth || TODAY.slice(0, 7) : day.slice(0, 7);
-  const monthNumber = (month) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
-  const targetNumber = monthNumber(targetMonth);
-  const month = months.includes(targetMonth)
-    ? targetMonth
-    : months.reduce((best, candidate) => Math.abs(monthNumber(candidate) - targetNumber) < Math.abs(monthNumber(best) - targetNumber) ? candidate : best);
-  const monthIndex = months.indexOf(month);
-  if (day === 'all' && S.calendarMonth !== month) {
-    S.calendarMonth = month;
-    store.set('repertoireMonth', month);
-  }
-  const byDay = new Map();
-  for (const date of DAYS) {
-    if (!date.startsWith(month)) continue;
-    const films = visible(date);
-    if (films.length) byDay.set(date, films);
-  }
-  const first = `${month}-01`;
-  const cells = [];
-  for (let date = first; date.startsWith(month); date = addDays(date, 1)) {
-    const { day: number, m, wd } = parts(date);
-    const films = byDay.get(date) || [];
-    const count = films.reduce((total, film) => total + film.shows.length, 0);
-    const cinemas = new Set(films.flatMap((film) => film.shows.map((show) => show.c))).size;
-    const today = date === TODAY ? ' is-today' : '';
-    const start = date === first ? ` style="grid-column-start:${((wd + 6) % 7) + 1}"` : '';
-    const covers = films.length ? `<span class="ticket-calendar__covers">${films.slice(0, 3).map(({ f }) => img(f.poster)).join('')}</span>` : '';
-    const label = count ? `${esc(dayLong(date))}, ${screeningSummary(films.flatMap((film) => film.shows))}` : `${esc(dayLong(date))}, obecnie brak seansów`;
-    cells.push(`<button class="month__day${today}" data-day="${date}" aria-pressed="${date === day}" aria-label="${label}"${start}>${covers}<b>${number}</b>${count ? `<i><b>${nf.format(count)}</b><small>${nf.format(cinemas)} ${plural(cinemas, 'kino', 'kina', 'kin')}</small></i>` : ''}</button>`);
-  }
-  const arrow = (target, label, path) => `<button class="btn" ${target ? `data-repertoire-month="${target}"` : 'disabled'} aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-  const endedToday = day === TODAY && ENDED_TODAY;
-  const empty = `<div class="empty"><h3>${endedToday ? 'Brak już dostępnych seansów' : day !== 'all' ? 'Brak seansów tego dnia' : 'Nic tu nie gra'}</h3><p>${endedToday ? 'Sprawdź inne dni.' : day !== 'all' ? 'Obecnie nie ma informacji o seansach na ten dzień. Repertuar może być uzupełniany w kolejnych dniach.' : 'Żaden seans nie pasuje do wybranych filtrów.'}</p>${endedToday ? '' : '<button class="btn btn--p btn--wide" id="reset-all">Pokaż wszystko</button>'}</div>`;
-  const selected = day !== 'all'
-    ? `<section class="sec repertoire-calendar__selected"><h2>${esc(dayLong(day))}</h2>${list.length ? `<div class="results">${list.map((film) => filmCard(film, day)).join('')}</div>` : empty}</section>`
-    : list.length ? '' : `<section class="sec repertoire-calendar__selected">${empty}</section>`;
-  const name = new Date(`${month}-01T00:00:00Z`).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  return `<div class="repertoire-calendar">
-    <div class="card month">
-      <div class="month__head">${arrow(months[monthIndex - 1], 'Poprzedni miesiąc', 'm15 5-7 7 7 7')}<h2>${esc(name)}</h2>${arrow(months[monthIndex + 1], 'Następny miesiąc', 'm9 5 7 7-7 7')}</div>
-      <div class="month__grid">${['pon', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'].map((name) => `<small>${name}</small>`).join('')}${cells.join('')}</div>
-    </div>
-    ${selected}
-  </div>`;
-}
 function renderResults() {
   const day = activeDay();
   const list = visible(day);
@@ -624,7 +553,6 @@ function renderResults() {
 }
 function resultsHtml(list, day) {
   if (!S.city) return '<div class="empty"><h3>Wybierz miasto i kina</h3><p>Repertuar nie łączy kin z różnych miast.</p><button class="btn btn--p btn--wide" data-view="kina">Wybierz miasto</button></div>';
-  if (S.layout === 'calendar') return repertoireCalendar(day, list);
   if (!list.length) {
     if (day === TODAY && ENDED_TODAY) return '<div class="empty"><h3>Brak już dostępnych seansów</h3><p>Sprawdź inne dni.</p></div>';
     return `<div class="empty"><h3>Nic tu nie gra</h3><p>Żaden seans nie pasuje do wybranych filtrów${day !== 'all' ? ' w tym dniu' : ''}.</p><button class="btn btn--p btn--wide" id="reset-all">Pokaż wszystko</button></div>`;
@@ -652,7 +580,7 @@ function renderHero(list) {
 
 /* ───────── Widok: premiery ───────── */
 function updatePremiereSticky() {
-  if (S.view !== 'premiery' || S.premMode === 'month') return;
+  if (S.view !== 'premiery') return;
   const meta = $('#premiere-current');
   if (!meta) return;
   const sections = $$('[data-premiere-date]');
@@ -676,9 +604,10 @@ function updatePremiereSticky() {
 }
 function premiereCard(u) {
   const f = u.filmId ? byId.get(u.filmId) : null;
-  const early = f?.sc?.filter((s) => s.t.slice(0, 10) < u.premiereDate).length || 0;
-  const sale = early ? `Przedpremiery: ${showCount(early)}` : f?.sc?.length ? `Bilety w sprzedaży: ${showCount(f.sc.length)}` : '';
-  const want = u.fw?.wantToSee || 0;
+  const screenings = f?.sc?.filter((s) => CIN[s.c]?.city === S.city && S.availableCinemas.has(s.c)) || [];
+  const early = screenings.filter((s) => s.t.slice(0, 10) < u.premiereDate).length;
+  const sale = early ? `Przedpremiery: ${showCount(early)}` : screenings.length ? `Bilety w sprzedaży: ${showCount(screenings.length)}` : '';
+  const want = (f?.fw || u.fw)?.wantToSee || 0;
   const filmId = u.filmId || u.id;
   const cinemas = u.where.map((id) => `<span class="premiere__cinema">${cinemaIcon(id)}${esc(shortCinema(id))}</span>`).join('');
   return `<article class="ticket premiere">
@@ -693,33 +622,28 @@ function premiereCard(u) {
   </article>`;
 }
 function renderPremieres() {
+  if (!S.city || !S.availableCinemas.size) {
+    $('#view-premiery').innerHTML = '<h1>Premiery</h1><div class="empty"><h3>Wybierz miasto i kina</h3><p>Premiery pokażą tylko kina wybrane w zakładce Kina.</p><button class="btn btn--p btn--wide" data-view="kina">Wybierz kina</button></div>';
+    return;
+  }
   const groups = new Map();
-  for (const u of DATA.upcoming.filter((x) => x.premiereDate > TODAY)) (groups.get(u.premiereDate) || groups.set(u.premiereDate, []).get(u.premiereDate)).push(u);
+  for (const u of DATA.upcoming) {
+    if (u.premiereDate <= TODAY) continue;
+    const film = u.filmId ? byId.get(u.filmId) : null;
+    const screeningCinemas = film ? new Set(film.sc.map((screening) => screening.c)) : null;
+    const where = selectCinemasInCity(u.where || [], CIN, S.city, S.availableCinemas, screeningCinemas);
+    if (!where.length) continue;
+    (groups.get(u.premiereDate) || groups.set(u.premiereDate, []).get(u.premiereDate)).push({ ...u, where });
+  }
   for (const items of groups.values()) items.sort((a, b) => (b.fw?.wantToSee || 0) - (a.fw?.wantToSee || 0));
   const section = (date) => {
     const p = parts(date);
     const d = diffDays(TODAY, date);
     return `<section data-premiere-date="${date}"><div class="summary"><h2>${p.day} ${MON_GEN[p.m - 1]}</h2><p>${WD_LONG[p.wd]}, ${d === 1 ? 'jutro' : `za ${d} dni`}</p></div><div class="results">${groups.get(date).map(premiereCard).join('')}</div></section>`;
   };
-  const month = S.premMode === 'month';
-  if (!groups.has(S.premDay)) {
-    S.premDay = [...groups.keys()].sort()[0];
-    store.set('premDay', S.premDay);
-  }
-  const premiereModes = {
-    list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
-    month: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>',
-  };
-  const mode = (v, label) => `<button class="option" data-prem-mode="${v}" aria-pressed="${v === S.premMode}">${premiereModes[v]}<span>${label}</span></button>`;
-  const body = month ? premiereCalendar(groups, S.premDay) + section(S.premDay) : [...groups.keys()].map(section).join('');
-  const stickyMeta = month
-    ? (() => {
-        const p = parts(S.premDay);
-        const d = diffDays(TODAY, S.premDay);
-        return `<div class="premiere-current"><b>${p.day} ${MON_GEN[p.m - 1]}</b><small>${WD_LONG[p.wd]}, ${d === 1 ? 'jutro' : `za ${d} dni`}</small></div>`;
-      })()
-    : '<div class="premiere-current" id="premiere-current"></div>';
-  $('#view-premiery').innerHTML = `<h1>Premiery</h1>${groups.size ? `<div class="premiere-tools"><div class="options tools">${mode('list', 'Lista')}${mode('month', 'Kalendarz')}</div>${stickyMeta}</div>${body}` : '<div class="empty"><h3>Brak zapowiedzi</h3></div>'}`;
+  const body = [...groups.keys()].map(section).join('');
+  const empty = '<div class="empty"><h3>Brak zapowiedzi w wybranych kinach</h3><button class="btn btn--p btn--wide" data-view="kina">Zmień wybór kin</button></div>';
+  $('#view-premiery').innerHTML = `<h1>Premiery</h1>${groups.size ? `<div class="premiere-tools"><div class="premiere-current" id="premiere-current"></div></div>${body}` : empty}`;
   updatePremiereSticky();
 }
 
@@ -816,7 +740,7 @@ function renderSettings() {
       ${preference('textSize', 'Rozmiar tekstu', [['smaller', 'Mniejszy'], ['default', 'Domyślny'], ['larger', 'Większy']])}
       ${preference('density', 'Gęstość listy', [['comfortable', 'Wygodna'], ['compact', 'Kompaktowa']])}
       ${preference('motion', 'Animacje', [['system', 'Jak w systemie'], ['reduced', 'Ograniczone']])}
-      <div class="card switches">${toggle('glass', 'Szklane menu na dole')}${toggle('hero', 'Duże kafelki polecanych filmów')}${toggle('cinemaLogos', 'Pokazuj logotypy kin')}${toggle('fwLogo', 'Pokazuj logo Filmweb')}${toggle('mcLogo', 'Pokazuj logo Metacritic')}</div>
+      <div class="card switches">${toggle('glass', 'Szklane menu na dole')}${toggle('hero', 'Duże kafelki polecanych filmów')}${toggle('cinemaLogos', 'Pokazuj logotypy kin')}</div>
       ${accentHtml()}
       <button class="btn appearance-reset" id="appearance-reset">Przywróć domyślny wygląd</button>`)}
     ${group('ratings', 'Oceny', `<p class="note">Wybierz wariant skróconych ocen w repertuarze i karcie filmu. W sekcji „Oceny” zawsze pokazujemy wyniki użytkowników i krytyków.</p>
@@ -1007,8 +931,8 @@ function rottenTomatoesHtml(rt) {
     ? `${nf.format(rt.audienceCount)}${rt.audienceCountPlus ? '+' : ''} ${plural(rt.audienceCount, 'zweryfikowana ocena widza', 'zweryfikowane oceny widzów', 'zweryfikowanych ocen widzów')}`
     : 'jeszcze bez ocen widzów';
   return `<div class="facts">
-      ${factCell(`${rtScoreIcon('critics', rt.tomatometer)} Tomatometer krytyków`, rt.tomatometer != null ? `${rt.tomatometer}%` : 'Brak', criticsCount)}
-      ${factCell(`${rtScoreIcon('audience', rt.popcornmeter)} Popcornmeter widzów`, rt.popcornmeter != null ? `${rt.popcornmeter}%` : 'Brak', audienceCount)}
+      ${factCell(`${ratingEmoji('🍅')} Tomatometer krytyków`, rt.tomatometer != null ? `${rt.tomatometer}%` : 'Brak', criticsCount)}
+      ${factCell(`${ratingEmoji('🍿')} Popcornmeter widzów`, rt.popcornmeter != null ? `${rt.popcornmeter}%` : 'Brak', audienceCount)}
     </div>`;
 }
 function scoresHtml(f) {
@@ -1019,7 +943,7 @@ function scoresHtml(f) {
   const tabs = sources.map(([key, name], i) => `<button class="option" data-rates="${i}" aria-pressed="${!i}">${scoreTabIcon(key)}${name}</button>`).join('');
   return `<details class="sec detail-section" open><summary><h2>Oceny</h2></summary>${sources.length > 1 ? `<div class="options">${tabs}</div>` : ''}
     <div class="rates" id="rates">${sources.map(([key, name, html]) => {
-      const heading = `${scoreSourceIcon(key, f)}<span>${name}</span>`;
+      const heading = `${scoreSourceIcon(key)}<span>${name}</span>`;
       const content = `<h3 class="score-source">${heading}</h3>${html(f[key])}`;
       return `<div class="card">${content}</div>`;
     }).join('')}</div></details>`;
@@ -1481,7 +1405,7 @@ function bind() {
     }
   }, true);
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-view],[data-day],[data-repertoire-month],[data-cinema],[data-managed-cinema],[data-managed-all],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,#appearance-reset,[data-mode],[data-score-type],[data-toggle],[data-appearance-pref],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-prem],[data-prem-mode],[data-label-cinema]');
+    const t = e.target.closest('[data-view],[data-day],[data-cinema],[data-managed-cinema],[data-managed-all],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,#appearance-reset,[data-mode],[data-score-type],[data-toggle],[data-appearance-pref],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-label-cinema]');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'tickets-export') return exportTicketBackup();
@@ -1539,17 +1463,6 @@ function bind() {
       S.showWatched = !S.showWatched;
       return renderTickets();
     }
-    if (d.premMode) {
-      S.premMode = d.premMode;
-      store.set('premMode', S.premMode);
-      return renderPremieres();
-    }
-    if (d.prem) {
-      S.premDay = d.prem;
-      store.set('premDay', S.premDay);
-      renderPremieres();
-      return $(`.month__day[data-prem="${d.prem}"]`).focus({ preventScroll: true });
-    }
     if (t.id === 'filters-open') return openFilters();
     if (t.id === 'settings-open') return openSettings();
     if (t.id === 'settings-close') return closeDialog($('#settings'));
@@ -1597,10 +1510,6 @@ function bind() {
         return;
       }
       S.day = d.day;
-      if (d.day !== 'all') {
-        S.calendarMonth = d.day.slice(0, 7);
-        store.set('repertoireMonth', S.calendarMonth);
-      }
       if (S.q) {
         S.q = '';
         $('#q').value = '';
@@ -1609,12 +1518,6 @@ function bind() {
       toResults();
       centerSelectedDay($('#days'));
       return;
-    }
-    if (d.repertoireMonth) {
-      S.calendarMonth = d.repertoireMonth;
-      S.day = 'all';
-      store.set('repertoireMonth', S.calendarMonth);
-      return rerender();
     }
     if (d.managedCinema) {
       if (CIN[d.managedCinema]?.city !== S.city) return;

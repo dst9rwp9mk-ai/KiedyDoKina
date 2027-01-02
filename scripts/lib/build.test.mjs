@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildRepertoire } from './build.js';
 
-test('builds screening data without downloading ratings or posters', async () => {
+test('builds repertoire without embedding ratings or poster data', async () => {
   const today = '2027-01-01';
   const film = {
     title: 'Film testowy',

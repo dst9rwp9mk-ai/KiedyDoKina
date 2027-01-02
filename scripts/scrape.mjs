@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zbiera repertuary z katalogu kin; oceny i plakaty są obecnie wyłączone.
+// Zbiera repertuary i oceny z katalogu kin; plakaty seansów są pomijane.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,10 @@ import { scrapeHelios } from './lib/helios.js';
 import { scrapeGcf } from './lib/gcf.js';
 import { scrapeWebCinemas } from './lib/catalog-scraper.js';
 import { buildRepertoire } from './lib/build.js';
+import { enrichWithFilmweb } from './lib/filmweb.js';
+import { enrichWithMetacritic } from './lib/metacritic.js';
 import { GCF, HELIOS, WEB, readPrevious, settleSource } from './lib/previous.js';
+import { enrichWithRottenTomatoes } from './lib/rottentomatoes.js';
 import { nowWarsaw } from './lib/util.js';
 import { HELIOS_RECORDS, WEB_RECORDS } from './lib/catalog.js';
 
@@ -16,6 +19,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const OUT = path.join(PUBLIC, 'data/repertoire.json');
 const CACHE_DIR = path.join(ROOT, 'data');
 const HISTORY = path.join(CACHE_DIR, 'history.json');
+const RATINGS_CACHE = path.join(CACHE_DIR, 'ratings.json');
 
 const log = (...a) => console.log(...a);
 const writeJson = async (p, data, pretty = false) => {
@@ -58,6 +62,30 @@ async function main() {
     history: JSON.parse(await fs.readFile(HISTORY, 'utf8').catch(() => '{}')),
     today,
   });
+  const ratingCache = JSON.parse(await fs.readFile(RATINGS_CACHE, 'utf8').catch(() => '{}'));
+  ratingCache.filmweb ||= {};
+  ratingCache.metacritic ||= {};
+  ratingCache.rottenTomatoes ||= {};
+  const ratingItems = [
+    ...out.films.filter((film) => film.kind === 'film'),
+    ...out.upcoming.filter((film) => !film.filmId),
+  ];
+  out.stats.filmweb = await enrichWithFilmweb(ratingItems, ratingCache.filmweb, today, log);
+  await writeJson(RATINGS_CACHE, ratingCache, true);
+  out.stats.metacritic = await enrichWithMetacritic(ratingItems, ratingCache.metacritic, today, log);
+  await writeJson(RATINGS_CACHE, ratingCache, true);
+  out.stats.rottenTomatoes = await enrichWithRottenTomatoes(ratingItems, ratingCache.rottenTomatoes, today, log);
+  for (const film of out.films) {
+    const firstShow = history[film.id]?.firstShow;
+    if (firstShow) {
+      film.firstShow = film.polishPremiereDate && film.polishPremiereDate <= firstShow
+        ? film.polishPremiereDate
+        : firstShow;
+    }
+    delete film.fwMeta;
+  }
+  for (const film of out.upcoming) delete film.fwMeta;
+  await writeJson(RATINGS_CACHE, ratingCache, true);
   await writeJson(HISTORY, history, true);
 
   await writeJson(OUT, { ...out, sources });

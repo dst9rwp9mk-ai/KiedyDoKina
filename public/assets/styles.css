@@ -157,10 +157,11 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 details::details-content { opacity: 0; transition: opacity 0.22s ease-out; }
 details[open]::details-content { opacity: 1; }
 
-.cinemas { display: grid; gap: 8px; }
-.cinemas--scroll { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.cinemas--scroll::-webkit-scrollbar { display: none; }
-.cinemas--scroll .cinema { flex: 0 0 min(82vw, 320px); }
+.cinemas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cinemas--scroll { grid-template-columns: none; grid-template-rows: repeat(3, 64px); grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+.cinemas--scroll::-webkit-scrollbar { height: 6px; }
+.cinemas--scroll::-webkit-scrollbar-thumb { border-radius: 6px; background: var(--line); }
+.cinemas--scroll .cinema { width: 100%; scroll-snap-align: start; }
 .cinema { --x: calc(100% - 88px); display: grid; grid-template-columns: 1fr 88px; align-items: center; height: 64px; border-radius: 16px; background: var(--card); -webkit-mask: radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000); mask-composite: intersect; }
 .cinema:focus-visible { outline-offset: -4px; }
 .cinema[aria-pressed='true']:focus-visible { outline-color: var(--on); }
@@ -198,7 +199,8 @@ details[open]::details-content { opacity: 1; }
 .minis { display: none; flex: 0 1 218px; min-width: 0; max-width: 218px; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .minis::-webkit-scrollbar { display: none; }
 .is-stuck .minis { display: flex; }
-.mini { flex: none; width: 50px; height: 46px; border-radius: 12px; background: var(--card); display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.6875rem; font-weight: 600; line-height: 1.1; }
+.mini { flex: none; width: max-content; min-width: 50px; max-width: 128px; height: 46px; padding-inline: 6px; border-radius: 12px; background: var(--card); display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.625rem; font-weight: 600; line-height: 1.05; }
+.mini span { min-width: 0; max-width: 100%; display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
 .mini svg { width: 20px; height: 20px; }
 .mini .cinema-logo { width: 22px; height: 22px; padding: 1px; border-radius: 5px; }
 
@@ -218,7 +220,6 @@ details[open]::details-content { opacity: 1; }
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tools { margin-top: 12px; }
 .premiere-tools { position: sticky; top: var(--safe-t); z-index: 12; margin: 12px calc(var(--pad) * -1) 0; padding: 8px var(--pad); background: var(--bg); }
-.premiere-tools .tools { margin-top: 0; }
 .premiere-current { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; min-height: 24px; }
 .premiere-current b { font-size: 0.9375rem; line-height: 1.2; }
 .premiere-current span { font-size: 0.8125rem; color: var(--muted); }
@@ -295,9 +296,6 @@ details[open]::details-content { opacity: 1; }
 .ticket-calendar__covers::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.25), transparent 45%, rgb(0 0 0 / 0.25)); content: ''; }
 .ticket-calendar .month__day[aria-pressed='true'] b { background: var(--blue); color: var(--on); }
 .ticket-calendar .month__day:not(button) { background: transparent; }
-.repertoire-calendar { display: grid; gap: 24px; }
-.repertoire-calendar > .month, .repertoire-calendar__selected { margin-top: 0; }
-.repertoire-calendar .month__day[aria-pressed='true'] b { background: var(--blue); color: var(--on); }
 .ticket-month-group > h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ticket-month-group > h2::first-letter { text-transform: uppercase; }
 .ticket-month-group > h2 small { flex: none; font-size: 0.8125rem; font-weight: 400; }
@@ -310,10 +308,7 @@ details[open]::details-content { opacity: 1; }
 .poster { display: block; flex: none; width: 84px; height: 124px; border-radius: 10px; overflow: hidden; background: var(--tile); }
 .rate { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 8px; font-weight: 600; }
 .rate__item { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
-.source-logo { flex: none; width: 20px; height: 20px; border-radius: 4px; object-fit: contain; }
-.source-logo--fw, .source-logo--mc { border-radius: 50%; }
-.source-logo--link { width: 36px; height: 36px; border-radius: 9px; }
-.rt-score-icon { width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
+.rating-emoji { font-size: 1.1em; line-height: 1; }
 .hero .rate { padding: 0 16px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .badge { padding: 3px 8px; border-radius: 7px; background: var(--tile); font-size: 0.8125rem; font-weight: 500; }
@@ -538,7 +533,6 @@ details[open]::details-content { opacity: 1; }
 .calendar-selection > span { display: grid; gap: 2px; }
 .calendar-selection .cinema-logo { width: 24px; height: 24px; }
 .score-source { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 1rem; }
-.rt-score-icons { display: inline-flex; align-items: center; gap: 2px; }
 .score-not-found { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .score-not-found span { display: inline-flex; align-items: center; gap: 4px; }
 .rates { position: relative; display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -600,7 +594,6 @@ details[open]::details-content { opacity: 1; }
 .ticket-transfer-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
 .ticket-transfer-actions .btn { min-width: 0; min-height: 46px; padding-inline: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 0.875rem; }
 .ticket-transfer-actions .btn:disabled { color: var(--muted); }
-[data-prem-mode][aria-pressed='true'] svg { color: var(--on); }
 .label-cinema-filter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .label-cinema-filter .option { justify-content: center; min-height: 46px; padding: 8px; }
 .detail-section { margin-top: 28px; }
@@ -688,13 +681,6 @@ button.month__day b, .month__day i { background: rgb(0 0 0 / 0.75); color: #fff;
   [data-glass] .tabs { inset-inline: 6px; padding: 4px 2px; }
 }
 
-@media (min-width: 700px) {
-  .cinemas { grid-template-columns: repeat(3, 1fr); }
-  .cinemas--scroll .cinema { flex-basis: calc((100% - 8px) / 2); }
-}
-@media (min-width: 900px) {
-  .cinemas--scroll .cinema { flex-basis: calc((100% - 16px) / 3); }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   ::details-content { transition-duration: 0.01ms !important; } /* osobno: nieznany selektor unieważnia całą regułę */

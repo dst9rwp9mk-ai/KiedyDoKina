@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { filterByCityAndCinemas, filterBySelectedCinemas } from '../../public/assets/screenings.js';
+import { filterByCityAndCinemas, filterBySelectedCinemas, selectCinemasInCity } from '../../public/assets/screenings.js';
 
 const screenings = [
   { c: 'helios-gdynia', t: '2027-01-01T17:00' },
@@ -40,4 +40,23 @@ test('does not expose a selected cinema from another city', () => {
 test('shows no screenings if there is no chosen city or cinema', () => {
   assert.deepEqual(filterByCityAndCinemas(screenings, cinemas, '', new Set(), true), []);
   assert.deepEqual(filterByCityAndCinemas(screenings, cinemas, 'Gdynia', new Set(), false), []);
+});
+
+test('limits premiere cinemas to the selected city and cinemas', () => {
+  assert.deepEqual(
+    selectCinemasInCity(['helios-gdynia', 'gcf', 'helios-gdansk'], cinemas, 'Gdynia', new Set(['gcf', 'helios-gdansk'])),
+    ['gcf'],
+  );
+});
+
+test('excludes selected premiere cinemas without a screening', () => {
+  assert.deepEqual(
+    selectCinemasInCity(['helios-gdynia', 'gcf'], cinemas, 'Gdynia', new Set(['helios-gdynia', 'gcf']), new Set(['gcf'])),
+    ['gcf'],
+  );
+});
+
+test('returns no premiere cinemas without a city or selected cinemas', () => {
+  assert.deepEqual(selectCinemasInCity(['gcf'], cinemas, '', new Set(['gcf'])), []);
+  assert.deepEqual(selectCinemasInCity(['gcf'], cinemas, 'Gdynia', new Set()), []);
 });
