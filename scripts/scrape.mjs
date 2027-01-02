@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zbiera repertuary i oceny z katalogu kin; plakaty seansów są pomijane.
+// Zbiera repertuary, oceny i zdalne adresy obrazów do szczegółów filmów.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,7 @@ import { scrapeWebCinemas } from './lib/catalog-scraper.js';
 import { buildRepertoire } from './lib/build.js';
 import { enrichWithFilmweb } from './lib/filmweb.js';
 import { enrichWithMetacritic } from './lib/metacritic.js';
+import { enrichWithCinemaImages } from './lib/cinema-images.js';
 import { GCF, HELIOS, WEB, readPrevious, settleSource } from './lib/previous.js';
 import { enrichWithRottenTomatoes } from './lib/rottentomatoes.js';
 import { nowWarsaw } from './lib/util.js';
@@ -43,6 +44,11 @@ async function main() {
     scrapeWebCinemas(WEB_RECORDS, log),
   ]);
   const [helios, gcf, web] = [HELIOS, GCF, WEB].map((source, i) => settleSource(source, results[i], previous.value, now));
+  const previousImages = new Map(
+    [...(previous.value?.films || []), ...(previous.value?.upcoming || [])]
+      .filter((film) => film.poster || film.backdrop)
+      .map((film) => [film.id, { poster: film.poster, backdrop: film.backdrop }]),
+  );
   const sources = [helios.info, gcf.info, web.info];
   for (const [i, s] of sources.entries()) {
     if (!s.reason) continue;
@@ -66,6 +72,7 @@ async function main() {
   ratingCache.filmweb ||= {};
   ratingCache.metacritic ||= {};
   ratingCache.rottenTomatoes ||= {};
+  ratingCache.cinemaImages ||= {};
   const ratingItems = [
     ...out.films.filter((film) => film.kind === 'film'),
     ...out.upcoming.filter((film) => !film.filmId),
@@ -75,6 +82,21 @@ async function main() {
   out.stats.metacritic = await enrichWithMetacritic(ratingItems, ratingCache.metacritic, today, log);
   await writeJson(RATINGS_CACHE, ratingCache, true);
   out.stats.rottenTomatoes = await enrichWithRottenTomatoes(ratingItems, ratingCache.rottenTomatoes, today, log);
+  const imageItems = [...out.films, ...out.upcoming];
+  for (const film of imageItems) {
+    const savedImages = previousImages.get(film.id);
+    const cachedImages = film.fw?.id ? (ratingCache.filmweb.images[film.fw.id] ||= {}) : {};
+    film.poster = savedImages?.poster || film.poster || cachedImages.poster || film.fwMeta?.poster || null;
+    film.backdrop = savedImages?.backdrop || film.backdrop || cachedImages.backdrop || film.fwMeta?.backdrop || null;
+    if (film.fw?.id) {
+      cachedImages.poster = film.poster;
+      cachedImages.backdrop = film.backdrop;
+    }
+  }
+  await enrichWithCinemaImages(imageItems, ratingCache.cinemaImages, log);
+  for (const film of imageItems) {
+    delete film.fwMeta;
+  }
   for (const film of out.films) {
     const firstShow = history[film.id]?.firstShow;
     if (firstShow) {
@@ -82,9 +104,7 @@ async function main() {
         ? film.polishPremiereDate
         : firstShow;
     }
-    delete film.fwMeta;
   }
-  for (const film of out.upcoming) delete film.fwMeta;
   await writeJson(RATINGS_CACHE, ratingCache, true);
   await writeJson(HISTORY, history, true);
 

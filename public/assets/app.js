@@ -610,9 +610,10 @@ function premiereCard(u) {
   const want = (f?.fw || u.fw)?.wantToSee || 0;
   const filmId = u.filmId || u.id;
   const cinemas = u.where.map((id) => `<span class="premiere__cinema">${cinemaIcon(id)}${esc(shortCinema(id))}</span>`).join('');
+  const poster = f?.poster || u.poster;
   return `<article class="ticket premiere">
     <div class="ticket__top film" data-open="${filmId}">
-      <span class="poster">${img(u.poster)}</span>
+      <span class="poster">${img(poster)}</span>
       <span class="film__body"><h3>${esc(u.title)}</h3>
         <span class="meta">${esc([(u.genres || []).slice(0, 2).join(', '), u.directors?.[0] && `reż. ${u.directors[0]}`].filter(Boolean).join(', '))}</span>
         ${sale ? `<span class="badges"><span class="badge badge--on">${sale}</span></span>` : ''}</span>

@@ -200,7 +200,7 @@ function finalizeFilm(f, today, history) {
 
 /**
  * Składa repertuar z pobranych źródeł: scalanie filmów, identyfikatory, zapowiedzi,
- * historię „grane od / do kiedy”. Oceny uzupełnia osobno skrypt scrape, plakaty są pomijane.
+ * historię „grane od / do kiedy”. Oceny i obrazy uzupełnia osobno skrypt scrape.
  */
 export async function buildRepertoire({ helios: h, gcf: g, history = {}, today }) {
   const { films, upcoming } = unify(h, g);

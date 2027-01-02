@@ -123,6 +123,7 @@ export async function enrichWithFilmweb(items, cache, today, log = console.log) 
   cache.preview ||= {};
   cache.rating ||= {};
   cache.dates ||= {};
+  cache.images ||= {};
   let matched = 0;
 
   await pMap(
@@ -164,6 +165,9 @@ export async function enrichWithFilmweb(items, cache, today, log = console.log) 
 
       matched++;
       item.fw = { id: m.id, url: filmwebUrl(p, m.id), ...(rating || {}) };
+      const images = cache.images[m.id] ||= {};
+      images.poster ||= p.poster?.path ? `${IMG}/fpo${sized(p.poster.path, '3')}` : null;
+      images.backdrop ||= p.coverPhoto?.photo?.sourcePath ? `${IMG}/fph${sized(p.coverPhoto.photo.sourcePath, '1')}` : null;
       item.fwMeta = {
         title: clean(p.title?.title),
         originalTitle: clean(p.originalTitle?.title),
@@ -175,8 +179,8 @@ export async function enrichWithFilmweb(items, cache, today, log = console.log) 
         genres: (p.genres || []).map((g) => clean(g.name?.text).toLowerCase()).filter(Boolean),
         countries: (p.countries || []).map((c) => COUNTRIES[c.code] || c.code),
         plot: clean(p.plot?.synopsis || p.plotOrDescriptionSynopsis || ''),
-        poster: p.poster?.path ? `${IMG}/fpo${sized(p.poster.path, '3')}` : null,
-        backdrop: p.coverPhoto?.photo?.sourcePath ? `${IMG}/fph${sized(p.coverPhoto.photo.sourcePath, '1')}` : null,
+        poster: images.poster,
+        backdrop: images.backdrop,
       };
     },
     4,

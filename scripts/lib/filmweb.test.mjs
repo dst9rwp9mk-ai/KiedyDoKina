@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseFilmReleaseDates } from './filmweb.js';
+import { enrichWithFilmweb, parseFilmReleaseDates } from './filmweb.js';
 
 test('uses Poland public release date and keeps world premiere separate', () => {
   const page = `window.IRI.setSource('filmDates', {
@@ -29,4 +29,37 @@ test('does not treat another country release or invalid dates as a Polish premie
 
 test('reports when the Filmweb page has no release-date source', () => {
   assert.equal(parseFilmReleaseDates('<html></html>'), null);
+});
+
+test('keeps the first matched poster and backdrop URLs in the cache', async () => {
+  const today = '2027-01-02';
+  const item = { title: 'Film testowy', year: 2026, directors: [] };
+  const cache = {
+    match: { 'film testowy|2026|': { id: 'film-1' } },
+    preview: {
+      'film-1': {
+        title: { title: 'Film testowy' },
+        year: 2026,
+        poster: { path: 'poster-$' },
+        coverPhoto: { photo: { sourcePath: 'backdrop-$' } },
+      },
+    },
+    rating: { 'film-1': { at: today, rate: 7.5 } },
+    dates: { 'film-1': { at: today, polishPremiereDate: null, worldPremiereDate: null } },
+    images: {
+      'film-1': {
+        poster: 'https://images.example/selected-poster.jpg',
+        backdrop: 'https://images.example/selected-backdrop.jpg',
+      },
+    },
+  };
+
+  await enrichWithFilmweb([item], cache, today, () => {});
+
+  assert.equal(item.fwMeta.poster, 'https://images.example/selected-poster.jpg');
+  assert.equal(item.fwMeta.backdrop, 'https://images.example/selected-backdrop.jpg');
+  assert.deepEqual(cache.images['film-1'], {
+    poster: 'https://images.example/selected-poster.jpg',
+    backdrop: 'https://images.example/selected-backdrop.jpg',
+  });
 });
