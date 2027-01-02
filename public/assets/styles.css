@@ -195,10 +195,9 @@ details[open]::details-content { opacity: 1; }
 #controls > .tools .option { min-height: 46px; padding: 5px 10px; font-size: 0.875rem; }
 #controls > .tools .option svg { width: 20px; height: 20px; }
 #controls > .tools .option small { display: inline; margin-right: 4px; font-size: 0.75rem; line-height: 1.15; }
-.minis-box { position: relative; display: none; flex: 0 1 218px; min-width: 0; }
-.is-stuck .minis-box { display: block; }
-.minis { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 6px) / 2); gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.minis { display: none; flex: 0 1 218px; min-width: 0; grid-auto-flow: column; grid-auto-columns: calc((100% - 6px) / 2); gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .minis::-webkit-scrollbar { display: none; }
+.is-stuck .minis { display: grid; }
 .mini { min-width: 0; height: 46px; padding: 0 6px; border-radius: 12px; background: var(--card); display: grid; align-content: center; justify-items: center; gap: 2px; scroll-snap-align: start; font-size: 0.625rem; font-weight: 600; line-height: 1.05; }
 .mini__top { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .mini__top svg { width: 16px; height: 16px; }
@@ -210,10 +209,6 @@ details[open]::details-content { opacity: 1; }
 .dots button { padding: 9px 4px; }
 .dots button::before { content: ''; display: block; width: 7px; height: 7px; border-radius: 4px; background: var(--muted); opacity: 0.45; transition: width 0.2s, height 0.2s, opacity 0.2s; }
 .dots .is-active::before { width: 18px; background: var(--accent); opacity: 1; }
-.dots--mini { position: absolute; inset: auto 0 -7px; margin: 0; pointer-events: none; }
-.dots--mini button { padding: 0 2px; }
-.dots--mini button::before { width: 4px; height: 4px; }
-.dots--mini .is-active::before { width: 12px; }
 .dots--y { flex: none; flex-direction: column; margin: 0 -8px 0 0; }
 .dots--y button { padding: 3px 8px; }
 .dots--y .is-active::before { width: 7px; height: 18px; }
@@ -259,7 +254,18 @@ details[open]::details-content { opacity: 1; }
 .btn--wide { width: 100%; margin-top: 12px; }
 
 /* ───────── Bilety ───────── */
-.ticket { display: flex; flex-direction: column; min-width: 0; width: 100%; }
+.ticket { position: relative; display: flex; flex-direction: column; min-width: 0; width: 100%; }
+/* niski pasek z filmem, przyklejony pod nagłówkiem, gdy góra karty odjedzie; leży nad kartą, więc nie przesuwa seansów */
+.ticket__track { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ticket__stuck { position: sticky; top: calc(var(--safe-t) + var(--bar-h, 132px)); display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 2px dashed var(--line); border-radius: 0 0 18px 18px; background: var(--card); box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.3); visibility: hidden; }
+.ticket__stuck.is-on { visibility: visible; pointer-events: auto; }
+.ticket__stuck .poster { width: 40px; height: 58px; border-radius: 6px; }
+.ticket__stuck-body { flex: 1; min-width: 0; }
+.ticket__stuck :is(b, .meta) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket__stuck b { font-size: 1rem; line-height: 1.2; }
+.ticket__stuck .meta { margin-top: 2px; font-size: 0.75rem; }
+.ticket__stuck .rate { flex-wrap: nowrap; gap: 12px; margin-top: 2px; font-size: 0.8125rem; }
+.ticket__stuck .rate small { display: none; }
 .ticket__top { display: block; flex: 1; padding: 14px; border-radius: 18px 18px 0 0; background: var(--card); -webkit-mask: radial-gradient(circle 9px at 0 100%, #0000 97%, #000), radial-gradient(circle 9px at 100% 100%, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 100%, #0000 97%, #000), radial-gradient(circle 9px at 100% 100%, #0000 97%, #000); mask-composite: intersect; }
 .ticket__bottom { position: relative; display: block; padding: 14px; border-radius: 0 0 18px 18px; background: var(--card); -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000), radial-gradient(circle 9px at 100% 0, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000), radial-gradient(circle 9px at 100% 0, #0000 97%, #000); mask-composite: intersect; }
 .ticket__bottom::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 2px dashed var(--line); }

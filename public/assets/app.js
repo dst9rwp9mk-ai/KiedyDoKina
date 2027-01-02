@@ -327,6 +327,10 @@ function filmCard({ f, shows: list }, day) {
   ])];
   const badges = mine + statusBadge(f, day) + tagBadges(tags).slice(0, 3).join('');
   return `<article class="ticket ${mine ? 'ticket--mine' : ''}" data-id="${f.id}">
+    <div class="ticket__track" aria-hidden="true"><div class="ticket__stuck" data-open="${f.id}">
+      <span class="poster">${img(f.poster)}</span>
+      <div class="ticket__stuck-body"><b>${esc(f.title)}</b><span class="meta">${filmMeta(f)}</span>${rateLine(f)}</div>
+    </div></div>
     <div class="ticket__top film" data-open="${f.id}">
       <div class="poster">${img(f.poster)}</div>
       <div class="film__body">
@@ -464,11 +468,21 @@ function updateStuckBar() {
   const bar = $('#bar');
   const safeTop = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0;
   const stuck = !bar.closest('[hidden]') && bar.getBoundingClientRect().top <= safeTop + 1;
-  if (stuck !== bar.classList.contains('is-stuck')) {
-    bar.classList.toggle('is-stuck', stuck);
-    refreshDots(); // małe kafelki mają rozmiar dopiero w przyklejonym pasku
-  }
+  bar.classList.toggle('is-stuck', stuck);
   $('#q').placeholder = stuck ? 'Szukaj' : 'Szukaj filmu lub aktora';
+}
+/** Gdy góra karty schowa się pod przyklejonym paskiem, jej miejsce zajmuje niski pasek z filmem. */
+function updateStuckFilms() {
+  if (S.view !== 'repertuar') return;
+  const bar = $('#bar');
+  document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+  const barBottom = bar.getBoundingClientRect().bottom;
+  const states = $$('.ticket__stuck').map((film) => {
+    const card = film.closest('.ticket');
+    const covered = $('.ticket__top', card).getBoundingClientRect().bottom <= barBottom + film.offsetHeight;
+    return [film, covered && card.getBoundingClientRect().bottom > barBottom];
+  });
+  for (const [film, on] of states) film.classList.toggle('is-on', on);
 }
 /** Po zmianie dnia, kina albo hasła z przyklejonego paska pokazujemy początek nowej listy. */
 function toResults() {
@@ -571,6 +585,7 @@ function renderResults() {
   root.dataset.layout = S.layout;
   setHtml(root, resultsHtml(list, day));
   refreshDots();
+  updateStuckFilms();
 }
 function resultsHtml(list, day) {
   if (!S.city) return '<div class="empty"><h3>Wybierz miasto i kina</h3><p>Repertuar nie łączy kin z różnych miast.</p><button class="btn btn--p btn--wide" data-view="kina">Wybierz miasto</button></div>';
@@ -1385,6 +1400,7 @@ function bind() {
     cancelAnimationFrame(stuckFrame);
     stuckFrame = requestAnimationFrame(() => {
       updateStuckBar();
+      updateStuckFilms();
       updatePremiereSticky();
       if (S.view === 'bilety') updateTicketMonthsSticky();
     });
