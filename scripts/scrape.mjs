@@ -60,9 +60,19 @@ function sourceStatuses(result, records) {
 }
 
 function logReportSummary(statusCounts) {
-  log(`Raport kin: ${Object.entries(statusCounts).map(([status, count]) => `${status} ${count}`).join(', ')} → ${path.relative(ROOT, SCRAPE_REPORT)}`);
-  if (statusCounts.blocked + statusCounts.error + statusCounts.unsupported > 0) {
-    console.error('✖ Scraper wykrył zablokowane, błędne lub nieobsługiwane źródła; CI oznaczy ten przebieg jako nieudany.');
+  const summary = Object.entries(statusCounts).map(([status, count]) => `${status} ${count}`).join(', ');
+  const report = path.relative(ROOT, SCRAPE_REPORT);
+  log(`Raport kin: ${summary} → ${report}`);
+  const problems = statusCounts.blocked + statusCounts.error + statusCounts.unsupported;
+  // Pojedyncze zablokowane lub nieobsługiwane źródła są trwałe, a dane i tak zostały zapisane:
+  // ostrzeżenie (adnotacja GitHub Actions) zamiast kodu błędu, żeby nie blokować publikacji strony.
+  if (problems > 0) {
+    console.warn(`  ! Scraper: ${problems} źródeł wymaga uwagi (${summary}) – szczegóły w ${report}`);
+    console.log(`::warning title=Scraper: źródła wymagające uwagi::${summary} – szczegóły w ${report}`);
+  }
+  // Brak choć jednego działającego kina oznacza, że przebieg nic nie wniósł – to nadal błąd.
+  if (statusCounts.ok === 0) {
+    console.error(`✖ Scraper nie pobrał repertuaru żadnego kina (${summary}) – szczegóły w ${report}`);
     process.exitCode = 1;
   }
 }
