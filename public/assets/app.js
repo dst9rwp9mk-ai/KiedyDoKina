@@ -33,6 +33,12 @@ const S = {
 const savedSettingsCollapsed = store.get('settingsCollapsed', []);
 const settingsCollapsed = new Set(Array.isArray(savedSettingsCollapsed) ? savedSettingsCollapsed : []);
 const shown = (key) => !S.hidden.has(key);
+const APPEARANCE_PREFERENCES = {
+  textSize: { attribute: 'textSize', values: ['smaller', 'default', 'larger'], fallback: 'default' },
+  density: { attribute: 'density', values: ['comfortable', 'compact'], fallback: 'comfortable' },
+  motion: { attribute: 'motion', values: ['system', 'reduced'], fallback: 'system' },
+};
+const APPEARANCE_TOGGLES = ['glass', 'hero', 'cinemaLogos', 'fwLogo', 'mcLogo'];
 const labelShown = (kind) => shown('labels') && shown(`label:${kind}`);
 const selectedScore = (film, source) => {
   const audience = S.scoreType === 'audience';
@@ -44,6 +50,7 @@ const selectedScore = (film, source) => {
 let DATA = null;
 let FILMS = [];
 let DAYS = [];
+let ENDED_TODAY = false;
 let CIN = {};
 const byId = new Map();
 
@@ -87,7 +94,12 @@ function prepare(data) {
   }
   for (const u of data.upcoming) if (!u.filmId) byId.set(u.id, u);
   DAYS = [...days].sort();
-  if (!S.day || (S.day !== 'all' && !days.has(S.day))) S.day = DAYS[0] || 'all';
+  ENDED_TODAY = !days.has(TODAY) && data.films.some((f) =>
+    f.screenings.some((s) => s.t.slice(0, 10) === TODAY && s.t < NOW)
+  );
+  if (!S.day || (S.day !== 'all' && !days.has(S.day) && !(S.day === TODAY && ENDED_TODAY))) {
+    S.day = ENDED_TODAY ? TODAY : DAYS[0] || 'all';
+  }
 }
 
 /* ───────── Filtrowanie ───────── */
@@ -103,7 +115,7 @@ function kindsOf(f, s) {
 }
 const offKinds = (s) => s.kinds.filter((k) =>
   k.startsWith('tag:')
-    ? !shown('labels') || !shown(`label:${k}`)
+    ? !shown(`label:${k}`)
     : k === 'labels' || !shown(`label:${k}`)
 );
 const isHidden = (s) => offKinds(s).length > 0;
@@ -369,7 +381,8 @@ function daysHtml(selected, { all = true, source = null } = {}) {
     const p = parts(d);
     const n = counts[d] || 0;
     const todayClass = !source && d === TODAY ? ' day--today' : '';
-    return `<button class="day${todayClass}" role="tab" data-day="${d}" aria-selected="${d === selected}" ${d in counts ? '' : 'disabled'} aria-label="${esc(dayLong(d))}, ${showCount(n)}"><small>${esc(relDay(d))}</small>${p.day}<small>${MON[p.m - 1]}</small></button>`;
+    const selectable = d in counts || (!source && d === TODAY && ENDED_TODAY);
+    return `<button class="day${todayClass}" role="tab" data-day="${d}" aria-selected="${d === selected}" ${selectable ? '' : 'disabled'} aria-label="${esc(dayLong(d))}, ${showCount(n)}"><small>${esc(relDay(d))}</small>${p.day}<small>${MON[p.m - 1]}</small></button>`;
   };
   return `${all ? `<button class="day day--all" role="tab" data-day="all" aria-selected="${selected === 'all'}">Wszystkie dni</button>` : ''}${list.map(btn).join('')}`;
 }
@@ -400,7 +413,10 @@ function miniCinemasHtml() {
 function updateStuckBar() {
   if (S.view !== 'repertuar') return;
   const bar = $('#bar');
-  bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1);
+  const safeTop = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0;
+  const stuck = !bar.closest('[hidden]') && bar.getBoundingClientRect().top <= safeTop + 1;
+  bar.classList.toggle('is-stuck', stuck);
+  $('#q').placeholder = stuck ? 'Szukaj' : 'Szukaj filmu lub aktora';
 }
 /** Po zmianie dnia, kina albo hasła z przyklejonego paska pokazujemy początek nowej listy. */
 function toResults() {
@@ -495,7 +511,8 @@ function repertoireCalendar(day, list) {
     cells.push(`<button class="month__day${today}" data-day="${date}" aria-pressed="${date === day}" aria-label="${label}"${start}>${covers}<b>${number}</b>${count ? `<i>${nf.format(count)}</i>` : ''}</button>`);
   }
   const arrow = (target, label, path) => `<button class="btn" ${target ? `data-repertoire-month="${target}"` : 'disabled'} aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-  const empty = `<div class="empty"><h3>${day !== 'all' ? 'Brak seansów tego dnia' : 'Nic tu nie gra'}</h3><p>${day !== 'all' ? 'Obecnie nie ma informacji o seansach na ten dzień. Repertuar może być uzupełniany w kolejnych dniach.' : 'Żaden seans nie pasuje do wybranych filtrów.'}</p><button class="btn btn--p btn--wide" id="reset-all">Pokaż wszystko</button></div>`;
+  const endedToday = day === TODAY && ENDED_TODAY;
+  const empty = `<div class="empty"><h3>${endedToday ? 'Brak już dostępnych seansów' : day !== 'all' ? 'Brak seansów tego dnia' : 'Nic tu nie gra'}</h3><p>${endedToday ? 'Sprawdź inne dni.' : day !== 'all' ? 'Obecnie nie ma informacji o seansach na ten dzień. Repertuar może być uzupełniany w kolejnych dniach.' : 'Żaden seans nie pasuje do wybranych filtrów.'}</p>${endedToday ? '' : '<button class="btn btn--p btn--wide" id="reset-all">Pokaż wszystko</button>'}</div>`;
   const selected = day !== 'all'
     ? `<section class="sec repertoire-calendar__selected"><h2>${esc(dayLong(day))}</h2>${list.length ? `<div class="results">${list.map((film) => filmCard(film, day)).join('')}</div>` : empty}</section>`
     : list.length ? '' : `<section class="sec repertoire-calendar__selected">${empty}</section>`;
@@ -531,7 +548,10 @@ function renderResults() {
 }
 function resultsHtml(list, day) {
   if (S.layout === 'calendar') return repertoireCalendar(day, list);
-  if (!list.length) return `<div class="empty"><h3>Nic tu nie gra</h3><p>Żaden seans nie pasuje do wybranych filtrów${day !== 'all' ? ' w tym dniu' : ''}.</p><button class="btn btn--p btn--wide" id="reset-all">Pokaż wszystko</button></div>`;
+  if (!list.length) {
+    if (day === TODAY && ENDED_TODAY) return '<div class="empty"><h3>Brak już dostępnych seansów</h3><p>Sprawdź inne dni.</p></div>';
+    return `<div class="empty"><h3>Nic tu nie gra</h3><p>Żaden seans nie pasuje do wybranych filtrów${day !== 'all' ? ' w tym dniu' : ''}.</p><button class="btn btn--p btn--wide" id="reset-all">Pokaż wszystko</button></div>`;
+  }
   if (S.layout === 'list') return `<div class="seans-list">${list.map((x) => screeningList(x, day)).join('')}</div>`;
   return list.map((x) => (S.layout === 'grid' ? filmTile(x, day) : filmCard(x, day))).join('');
 }
@@ -645,15 +665,20 @@ function renderTickets() {
 function renderSettings() {
   const theme = document.documentElement.dataset.theme;
   const modes = [
-    ['light', 'Tryb jasny', 'Jasne tło i ciemny tekst — czytelny za dnia.', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'],
-    ['dark', 'Tryb ciemny', 'Ciemne szarości do korzystania po zmroku.', '<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5z"/>'],
-    ['amoled', 'AMOLED / czerń', 'Czarne tło OLED (#000) i przyciemnione powierzchnie.', '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/>'],
-    ['system', 'Zgodny z systemem', 'Automatycznie dopasowuje się do motywu urządzenia.', '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4"/>'],
-    ['contrast', 'Wysoki kontrast', 'Wyraźniejsze granice, tekst i elementy interaktywne.', '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'],
-    ['sepia', 'Sepia / tryb czytania', 'Ciepła paleta przyjemna przy dłuższym czytaniu.', '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5V22M8 7h8M8 11h8"/>'],
+    ['light', 'Jasny', 'Tryb jasny', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'],
+    ['dark', 'Ciemny', 'Tryb ciemny', '<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5z"/>'],
+    ['amoled', 'AMOLED', 'AMOLED / czerń', '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/>'],
+    ['system', 'Systemowy', 'Zgodny z systemem', '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4"/>'],
+    ['contrast', 'Wysoki kontrast', 'Wysoki kontrast', '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'],
+    ['sepia', 'Sepia', 'Sepia / tryb czytania', '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5V22M8 7h8M8 11h8"/>'],
   ];
-  const mode = ([value, label, description, icon]) => `<button class="option appearance-option" data-mode="${value}" aria-pressed="${value === theme}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span><b>${label}</b><small>${description}</small></span></button>`;
+  const mode = ([value, label, accessibleLabel, icon]) => `<button class="option appearance-option" data-mode="${value}" aria-label="${accessibleLabel}" aria-pressed="${value === theme}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><b>${label}</b></button>`;
   const toggle = (key, label) => `<button class="switch" role="switch" data-toggle="${key}" aria-checked="${shown(key)}"><span>${label}</span><i></i></button>`;
+  const preference = (key, label, choices) => {
+    const { attribute } = APPEARANCE_PREFERENCES[key];
+    const selected = document.documentElement.dataset[attribute];
+    return `<div class="appearance-setting" role="group" aria-label="${label}"><h3>${label}</h3><div class="appearance-choices">${choices.map(([value, name]) => `<button class="option" data-appearance-pref="${key}" data-value="${value}" aria-pressed="${value === selected}">${name}</button>`).join('')}</div></div>`;
+  };
   const group = (key, label, content, id = '') => `<details class="sec settings-group" data-settings-group="${key}" ${id ? `id="${id}"` : ''}${settingsCollapsed.has(key) ? '' : ' open'}><summary><h2>${label}</h2></summary><div class="settings-group__body"${key === 'data' ? ' id="settings-data"' : ''}>${content}</div></details>`;
   const exactNames = [...new Set([
     ...EXACT_LABELS,
@@ -711,15 +736,18 @@ function renderSettings() {
       <p class="note" id="ticket-transfer-status" role="status" aria-live="polite"></p>
     </div>`)}
     ${group('appearance', 'Wygląd', `<div class="appearance-options">${modes.map(mode).join('')}</div>
-      <div class="card switches">${toggle('glass', 'Szklane menu na dole')}${toggle('hero', 'Duże kafelki polecanych filmów')}</div>`)}
-    ${group('accent', 'Kolor przycisków', accentHtml())}
+      ${preference('textSize', 'Rozmiar tekstu', [['smaller', 'Mniejszy'], ['default', 'Domyślny'], ['larger', 'Większy']])}
+      ${preference('density', 'Gęstość listy', [['comfortable', 'Wygodna'], ['compact', 'Kompaktowa']])}
+      ${preference('motion', 'Animacje', [['system', 'Jak w systemie'], ['reduced', 'Ograniczone']])}
+      <div class="card switches">${toggle('glass', 'Szklane menu na dole')}${toggle('hero', 'Duże kafelki polecanych filmów')}${toggle('cinemaLogos', 'Pokazuj logotypy kin')}${toggle('fwLogo', 'Pokazuj logo Filmweb')}${toggle('mcLogo', 'Pokazuj logo Metacritic')}</div>
+      ${accentHtml()}
+      <button class="btn appearance-reset" id="appearance-reset">Przywróć domyślny wygląd</button>`)}
     ${group('ratings', 'Oceny', `<p class="note">Wybierz wariant skróconych ocen w repertuarze i karcie filmu. W sekcji „Oceny” zawsze pokazujemy wyniki użytkowników i krytyków.</p>
       <div class="options score-type-options" role="group" aria-label="Rodzaj ocen">
         <button class="option" data-score-type="audience" aria-pressed="${S.scoreType === 'audience'}"><span>Użytkownicy i widzowie</span></button>
         <button class="option" data-score-type="critics" aria-pressed="${S.scoreType === 'critics'}"><span>Krytycy</span></button>
       </div>
       <div class="card switches">${toggle('fw', 'Filmweb')}${toggle('mc', 'Metacritic')}${toggle('rt', 'Rotten Tomatoes')}</div>`)}
-    ${group('logos', 'Logotypy', `<div class="card switches">${toggle('cinemaLogos', 'Pokazuj logotypy kin')}${toggle('fwLogo', 'Pokazuj logo Filmweb')}${toggle('mcLogo', 'Pokazuj logo Metacritic')}</div>`)}
     ${group('labels', 'Etykiety i seanse', `<div class="card switches">${toggle('labels', 'Pokazuj etykiety przy filmach')}</div>
       <p class="note">Wyłącz rodzaj, a jego seanse znikną z repertuaru.</p>
       <div class="label-cinema-filter" role="group" aria-label="Etykiety kina">
@@ -745,6 +773,27 @@ function setTheme(theme) {
     localStorage.setItem('trojkino:theme', theme); // bez JSON-a: czyta to też skrypt w index.html
   } catch {}
   for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === theme);
+}
+function setAppearancePreference(key, value) {
+  const preference = APPEARANCE_PREFERENCES[key];
+  if (!preference || !preference.values.includes(value)) return;
+  document.documentElement.dataset[preference.attribute] = value;
+  store.set(key, value);
+  for (const button of $$(`[data-appearance-pref="${key}"]`)) {
+    button.setAttribute('aria-pressed', button.dataset.value === value);
+  }
+}
+function resetAppearance() {
+  setTheme('system');
+  setAccent(null);
+  for (const key of APPEARANCE_TOGGLES) S.hidden.delete(key);
+  store.set('hidden', [...S.hidden]);
+  for (const button of $$('[data-toggle]')) button.setAttribute('aria-checked', shown(button.dataset.toggle));
+  applyGlass();
+  setAppearancePreference('textSize', 'default');
+  setAppearancePreference('density', 'comfortable');
+  setAppearancePreference('motion', 'system');
+  refreshRepertoirePreview();
 }
 function toggleSetting(btn) {
   const key = btn.dataset.toggle;
@@ -971,13 +1020,27 @@ function sheetHtml(f) {
       ${badges ? `<div class="badges">${badges}</div>` : ''}
       <div class="actions">${f.trailer ? `<button class="btn btn--p" data-trailer-play="${esc(f.trailer)}">Zwiastun</button>` : ''}${byId.get(f.id)?.sc ? `<button class="btn" data-fav="${f.id}" aria-pressed="${S.favs.has(f.id)}">${HEART}<span>${S.favs.has(f.id) ? 'Na mojej liście' : 'Chcę zobaczyć'}</span></button>` : ''}</div>
       <section class="sec"><h2>Seanse</h2>${hasShows ? `<div class="days" id="sched-days" role="tablist" aria-label="Dzień">${daysHtml(sheetDay, { all: false, source: [{ ...f, sc: screenings }] })}</div><div class="sched" id="sched-list">${scheduleHtml(f)}</div><div class="schedule-actions"><button class="btn" id="cal-open">${CALENDAR}<span>Dodaj do kalendarza</span></button><button class="btn" id="ticket-open">${TICKET_ICON}<span>Dodaj do Biletów</span></button></div>` : `<p class="note">${S.cinemas.size ? 'Brak seansów w wybranym kinie.' : 'Seanse nie są jeszcze w sprzedaży. Repertuar pojawi się bliżej premiery.'}</p>`}</section>
-      ${plot || desc ? `<details class="sec detail-section" open><summary><h2>O filmie</h2></summary>${plot ? `<p>${esc(plot)}</p>` : ''}${desc && desc !== plot ? `<p class="desc" id="desc">${esc(desc)}</p><button class="btn btn--wide" id="desc-more">Rozwiń szczegóły filmu</button>` : ''}</details>` : ''}
+      ${plot || desc ? `<details class="sec detail-section" open><summary><h2>O filmie</h2></summary>${plot ? `<p>${esc(plot)}</p>` : ''}${desc && desc !== plot ? `<p class="desc" id="desc">${esc(desc)}</p><button class="btn btn--wide" id="desc-more" hidden>Rozwiń szczegóły filmu</button>` : ''}</details>` : ''}
       ${f.parts ? `<section class="sec"><h2>W programie</h2><p>${esc(f.parts.join(', '))}</p></section>` : ''}
       ${people.length ? `<details class="sec detail-section" open><summary><h2>Twórcy i wersje</h2></summary><dl class="card people">${people.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v.join(', '))}</dd>`).join('')}</dl></details>` : ''}
       ${scoresHtml(f)}
       ${run.length ? `<details class="sec detail-section" open><summary><h2>W kinach</h2></summary><div class="card facts">${run.map(([a, b, c]) => `<div><span>${a}</span><b>${esc(b)}</b>${c ? `<small>${esc(c)}</small>` : ''}</div>`).join('')}</div></details>` : ''}
     </div>
   </div>`;
+}
+
+function updateDescriptionToggle() {
+  const description = $('#desc', sheet);
+  const toggle = $('#desc-more', sheet);
+  if (!sheet.open || !description || !toggle || !description.closest('details')?.open) return;
+
+  const isOpen = description.classList.contains('is-open');
+  description.classList.remove('is-open');
+  const clippedHeight = description.getBoundingClientRect().height;
+  description.classList.add('is-open');
+  const expandedHeight = description.getBoundingClientRect().height;
+  if (!isOpen) description.classList.remove('is-open');
+  toggle.hidden = expandedHeight <= clippedHeight + 1;
 }
 
 function showFilm(id, { trailer = false } = {}) {
@@ -990,9 +1053,11 @@ function showFilm(id, { trailer = false } = {}) {
   sheet.classList.remove('is-closing');
   sheet.classList.remove('is-swiping', 'is-swipe-reset');
   sheet.style.setProperty('--swipe-y', '0px');
+  sheet.style.setProperty('--backdrop-opacity', '1');
   sheet.innerHTML = sheetHtml(f);
   $('#rates')?.addEventListener('scroll', markRates, { passive: true });
   if (!sheet.open) sheet.showModal();
+  updateDescriptionToggle();
   const scroll = $('.sheet__scroll', sheet);
   scroll.scrollTop = 0;
   if ($('#sched-days')) centerSelectedDay($('#sched-days'));
@@ -1011,16 +1076,19 @@ function hideFilm(swipeOffset = 0) {
 function closeDialog(dialog, swipeOffset = 0, after) {
   if (!dialog.open || dialog.classList.contains('is-closing')) return;
   const done = () => {
-    if (!dialog.classList.contains('is-closing')) return; // zamknięty wcześniej albo otwarty ponownie
+    if (!dialog.classList.contains('is-closing')) return;
     dialog.classList.remove('is-closing');
     dialog.close();
+    dialog.style.setProperty('--backdrop-opacity', '1');
     after?.();
   };
   dialog.classList.remove('is-swiping', 'is-swipe-reset');
   dialog.style.setProperty('--swipe-y', `${Math.max(0, swipeOffset)}px`);
   dialog.classList.add('is-closing');
-  if (reduced) return done();
-  setTimeout(done, 220); // tyle trwa slide-down w styles.css
+  dialog.addEventListener('animationend', done, { once: true });
+  setTimeout(() => {
+    if (dialog.open) done();
+  }, 260);
 }
 function openFilm(id, opts) {
   if (!byId.has(id)) return;
@@ -1138,6 +1206,8 @@ function openCalendar(mode) {
   CAL.mode = mode;
   $('#calendar-title').textContent = mode === 'ticket' ? 'Dodaj do Biletów' : 'Dodaj do kalendarza';
   pickCalendarDay(sheetDay);
+  $('#calendar').classList.remove('is-swipe-reset');
+  $('#calendar').style.setProperty('--backdrop-opacity', '1');
   $('#calendar').showModal();
   centerSelectedDay($('#cal-days'));
 }
@@ -1165,14 +1235,18 @@ const rerender = () => RENDER[S.view]();
 function openFilters() {
   if (S.view !== 'repertuar') setView('repertuar');
   $('#filters-in').innerHTML = filtersHtml();
+  $('#filters').classList.remove('is-swipe-reset');
+  $('#filters').style.setProperty('--backdrop-opacity', '1');
   $('#filters').showModal();
 }
 
 /** section: identyfikator sekcji, do której od razu przewijamy. */
 function openSettings(section) {
   renderSettings();
-  $('#settings').showModal();
   $('#settings-in').scrollTop = 0;
+  $('#settings').classList.remove('is-swipe-reset');
+  $('#settings').style.setProperty('--backdrop-opacity', '1');
+  $('#settings').showModal();
   const target = section && $(`#${section}`);
   if (!target) return;
   target.open = true;
@@ -1203,6 +1277,7 @@ function bind() {
     if (!dialog) return;
     let startY = null;
     let startX = null;
+    let startT = 0;
     let dragging = false;
     let distance = 0;
     dialog.addEventListener('pointerdown', (event) => {
@@ -1213,8 +1288,10 @@ function bind() {
       if (event.clientY - rect.top > 110 || (scroll && scroll.scrollTop > 0)) return;
       startY = event.clientY;
       startX = event.clientX;
+      startT = event.timeStamp;
       dragging = false;
       distance = 0;
+      dialog.style.setProperty('--backdrop-opacity', '1');
     });
     dialog.addEventListener('pointermove', (event) => {
       if (startY === null) return;
@@ -1230,13 +1307,16 @@ function bind() {
       distance = Math.max(0, dy);
       dialog.classList.add('is-swiping');
       dialog.style.setProperty('--swipe-y', `${distance}px`);
+      dialog.style.setProperty('--backdrop-opacity', `${Math.max(0, 1 - distance / dialog.offsetHeight)}`);
     });
-    const finish = () => {
+    const finish = (event) => {
       if (startY === null) return;
+      const elapsed = event.timeStamp - startT;
+      const velocity = elapsed > 0 ? distance / elapsed : 0;
       startY = null;
       startX = null;
       if (!dragging) return;
-      if (distance >= 80) {
+      if (distance >= 80 || (distance > 20 && velocity > 0.4)) {
         dragging = false;
         close(distance);
         return;
@@ -1244,26 +1324,32 @@ function bind() {
       dialog.classList.remove('is-swiping');
       dialog.classList.add('is-swipe-reset');
       dialog.style.setProperty('--swipe-y', '0px');
+      dialog.style.setProperty('--backdrop-opacity', '1');
       dragging = false;
       distance = 0;
     };
     dialog.addEventListener('pointerup', finish);
     dialog.addEventListener('pointercancel', () => {
+      startY = null;
+      startX = null;
       distance = 0;
-      finish();
+      dialog.classList.remove('is-swiping');
+      if (dragging) dialog.classList.add('is-swipe-reset');
+      dragging = false;
+      dialog.style.setProperty('--swipe-y', '0px');
+      dialog.style.setProperty('--backdrop-opacity', '1');
     });
   };
-  /** Każdy panel zamyka się tak samo: gestem, klawiszem Esc i dotknięciem tła. */
   const bindPanel = (dialog, close) => {
     bindSwipeToClose(dialog, close);
-    dialog.addEventListener('cancel', (e) => {
-      if (e.target !== dialog) return; // np. anulowany wybór pliku
-      e.preventDefault();
+    dialog.addEventListener('cancel', (event) => {
+      if (event.target !== dialog) return;
+      event.preventDefault();
       close();
     });
-    dialog.addEventListener('click', (e) => {
+    dialog.addEventListener('click', (event) => {
       const { top, left, right } = dialog.getBoundingClientRect();
-      if (e.target === dialog && (e.clientY < top || e.clientX < left || e.clientX > right)) close();
+      if (event.target === dialog && (event.clientY < top || event.clientX < left || event.clientX > right)) close();
     });
   };
   bindPanel(sheet, closeFilm);
@@ -1278,9 +1364,13 @@ function bind() {
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
+  addEventListener('resize', updateDescriptionToggle);
   document.addEventListener('toggle', (e) => {
     const group = e.target;
-    if (!(group instanceof HTMLDetailsElement) || !group.dataset.settingsGroup) return;
+    if (!(group instanceof HTMLDetailsElement)) return;
+    const description = $('#desc', sheet);
+    if (description?.closest('details') === group) updateDescriptionToggle();
+    if (!group.dataset.settingsGroup) return;
     if (group.open) settingsCollapsed.delete(group.dataset.settingsGroup);
     else settingsCollapsed.add(group.dataset.settingsGroup);
     store.set('settingsCollapsed', [...settingsCollapsed]);
@@ -1312,7 +1402,7 @@ function bind() {
     }
   }, true);
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-view],[data-day],[data-repertoire-month],[data-cinema],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,[data-mode],[data-score-type],[data-toggle],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-prem],[data-prem-mode],[data-label-cinema]');
+    const t = e.target.closest('[data-view],[data-day],[data-repertoire-month],[data-cinema],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,#appearance-reset,[data-mode],[data-score-type],[data-toggle],[data-appearance-pref],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-prem],[data-prem-mode],[data-label-cinema]');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'tickets-export') return exportTicketBackup();
@@ -1329,6 +1419,8 @@ function bind() {
       return;
     }
     if (d.mode && ['light', 'dark', 'amoled', 'system', 'contrast', 'sepia'].includes(d.mode)) return setTheme(d.mode);
+    if (d.appearancePref) return setAppearancePreference(d.appearancePref, d.value);
+    if (t.id === 'appearance-reset') return resetAppearance();
     if (d.scoreType === 'audience' || d.scoreType === 'critics') return setScoreType(t);
     if (d.toggle) return toggleSetting(t);
     if (d.accent !== undefined) {
@@ -1599,9 +1691,9 @@ async function boot() {
   }
   $('#results').innerHTML = '';
   prepare(data);
-  bind();
   $('#controls').hidden = false;
   $('#tabs').hidden = false;
+  bind();
   renderSettingsData();
   setView(store.get('view', 'repertuar'));
   syncFromHash();

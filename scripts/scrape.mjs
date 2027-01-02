@@ -38,7 +38,7 @@ async function main() {
   const started = Date.now();
   const now = nowWarsaw();
   const today = now.slice(0, 10);
-  log(`▶ Trójkino – zbieranie repertuaru (${now.replace('T', ' ')})`);
+  log(`▶ Kiedy do kina? – zbieranie repertuaru (${now.replace('T', ' ')})`);
 
   // awaria jednego źródła nie przerywa pracy – zostaje jego poprzedni repertuar
   const [previous, ...results] = await Promise.allSettled([readPrevious(OUT), scrapeHelios(log), scrapeGcf(log)]);

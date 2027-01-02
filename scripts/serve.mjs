@@ -57,4 +57,4 @@ http
       });
     });
   })
-  .listen(PORT, () => console.log(`Trójkino → http://localhost:${PORT}`));
+  .listen(PORT, () => console.log(`Kiedy do kina? → http://localhost:${PORT}`));

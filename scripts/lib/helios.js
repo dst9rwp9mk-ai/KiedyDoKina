@@ -5,7 +5,12 @@ const API = 'https://api.helios.pl/api/v1';
 
 /** Kina Heliosa w Trójmieście (id z API). */
 export const HELIOS_CINEMAS = [
+  { id: 'helios-gdansk-metropolia', apiId: 18, name: 'Helios Gdańsk Metropolia', city: 'Gdańsk', place: 'Galeria Metropolia', color: 'c3' },
+  { id: 'helios-gdansk-forum', apiId: 13, name: 'Helios Gdańsk Forum', city: 'Gdańsk', place: 'Forum Gdańsk', color: 'c3' },
   { id: 'helios-gdynia', apiId: 23, name: 'Helios Gdynia', city: 'Gdynia', place: 'Centrum Riviera', color: 'c3' },
+  { id: 'helios-tczew', apiId: 30, name: 'Helios Tczew', city: 'Tczew', place: 'Galeria Kociewska', color: 'c3' },
+  { id: 'helios-grudziadz', apiId: 19, name: 'Helios Grudziądz', city: 'Grudziądz', place: 'Galeria Alfa', color: 'c3' },
+  { id: 'helios-koszalin', apiId: 54, name: 'Helios Koszalin', city: 'Koszalin', place: 'Galeria Emka', color: 'c3' },
 ];
 
 const names = (list) => uniq((list || []).map((x) => clean(x?.name)));

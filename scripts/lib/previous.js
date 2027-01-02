@@ -4,7 +4,7 @@ import { HELIOS_CINEMAS } from './helios.js';
 import { GCF_CINEMA } from './gcf.js';
 import { getJson } from './util.js';
 
-export const HELIOS = { id: 'helios', name: 'Helios Gdynia', cinemaIds: HELIOS_CINEMAS.map((c) => c.id) };
+export const HELIOS = { id: 'helios', name: 'Helios', cinemaIds: HELIOS_CINEMAS.map((c) => c.id) };
 export const GCF = { id: 'gcf', name: 'GCF', cinemaIds: [GCF_CINEMA.id] };
 
 /** Adres opublikowanej strony: SITE_URL albo GitHub Pages repozytorium, w którym działa akcja. */

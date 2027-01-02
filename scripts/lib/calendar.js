@@ -30,11 +30,11 @@ export function screeningIcs(film, cinema, s) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Trojkino//Repertuar//PL',
+    'PRODID:-//KiedyDoKina//Repertuar//PL',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${film.id}-${s.c}-${s.t.replace(/\D/g, '')}@trojkino`,
+    `UID:${film.id}-${s.c}-${s.t.replace(/\D/g, '')}@kiedy-do-kina`,
     `DTSTAMP:${stamp(Date.now())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(start + (film.duration || DEFAULT_MINUTES) * 6e4)}`,

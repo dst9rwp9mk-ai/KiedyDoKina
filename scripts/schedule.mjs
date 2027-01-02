@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LABEL = 'pl.trojkino.scrape';
+const LABEL = 'pl.kiedy-do-kina.scrape';
 const PLIST = path.join(os.homedir(), 'Library/LaunchAgents', `${LABEL}.plist`);
 const LOG = path.join(ROOT, 'data/logs/scrape.log');
 const [cmd = 'status', time = '15:05'] = process.argv.slice(2);

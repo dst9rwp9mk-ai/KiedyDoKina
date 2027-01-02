@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-theme="system">
+<html lang="pl" data-theme="system" data-text-size="default" data-density="comfortable" data-motion="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,6 +22,16 @@
         }
       }
       document.documentElement.dataset.theme = t;
+      var preferences = [
+        ['textSize', 'text-size', ['smaller', 'default', 'larger'], 'default'],
+        ['density', 'density', ['comfortable', 'compact'], 'comfortable'],
+        ['motion', 'motion', ['system', 'reduced'], 'system']
+      ];
+      preferences.forEach(function (preference) {
+        var value = null;
+        try { value = JSON.parse(localStorage.getItem('trojkino:' + preference[0])); } catch (e) {}
+        document.documentElement.setAttribute('data-' + preference[1], preference[2].indexOf(value) >= 0 ? value : preference[3]);
+      });
     })();
   </script>
   <link rel="stylesheet" href="assets/styles.css">
@@ -43,23 +53,23 @@
             <div class="minis" id="minis" role="group" aria-label="Kino"></div>
           </div>
           <div class="days" id="days" role="tablist" aria-label="Dzień"></div>
-          <div class="options tools">
-            <label class="option">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>
-              <span aria-hidden="true"><small>Sortowanie</small><span id="sort-label"></span></span>
-              <select id="sort" aria-label="Sortowanie">
-                <option value="pop">Najwięcej seansów</option>
-                <option value="rate">Najwyżej oceniane</option>
-                <option value="next">Najbliższy seans</option>
-                <option value="new">Najnowsze premiery</option>
-                <option value="az">Tytuł A–Z</option>
-              </select>
-            </label>
-            <button class="option" id="layout">
-              <svg id="layout-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5H4zM4 14h5v5H4zM13 7h7M13 16h7"/></svg>
-              <span><small>Układ</small><span id="layout-label"></span></span>
-            </button>
-          </div>
+        </div>
+        <div class="options tools">
+          <label class="option">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>
+            <span aria-hidden="true"><small>Sortowanie</small><span id="sort-label"></span></span>
+            <select id="sort" aria-label="Sortowanie">
+              <option value="pop">Najwięcej seansów</option>
+              <option value="rate">Najwyżej oceniane</option>
+              <option value="next">Najbliższy seans</option>
+              <option value="new">Najnowsze premiery</option>
+              <option value="az">Tytuł A–Z</option>
+            </select>
+          </label>
+          <button class="option" id="layout">
+            <svg id="layout-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5H4zM4 14h5v5H4zM13 7h7M13 16h7"/></svg>
+            <span><small>Układ</small><span id="layout-label"></span></span>
+          </button>
         </div>
       </div>
       <div class="hero" id="hero" role="group" aria-label="Polecane filmy" hidden></div>
