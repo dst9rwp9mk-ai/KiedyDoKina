@@ -84,12 +84,15 @@ uruchamiający `npm run scrape`.
 
 Jeśli pobranie kina zakończy się błędem, będzie zablokowane albo nieobsługiwane, skrypt **zostawia jego poprzednie seanse**
 i raportuje problem. Poprawnie rozpoznany pusty repertuar nie zachowuje nieaktualnych seansów. Raport ze statusem każdego
-kina jest zapisywany w `data/scrape-report.json`; błędy i nieobsługiwane strony kończą przebieg kodem błędu.
+kina jest zapisywany w `data/scrape-report.json`; błędy i nieobsługiwane strony są w nim i w logu oznaczane
+jako ostrzeżenia, więc nie przerywają zapisu ani publikacji strony. Kodem błędu kończy się tylko przebieg,
+w którym nie udało się pobrać repertuaru żadnego kina.
 Tryb diagnostyczny pobiera tylko repertuary i zapisuje ten raport, bez aktualizacji ocen, plakatów ani gotowych danych strony.
 W Ustawieniach widać datę danych i status pobierania. Na GitHub Actions, gdzie nie ma
 lokalnych danych, poprzedni repertuar pochodzi z opublikowanej strony (`https://<właściciel>.github.io/<repo>/`,
-inny adres: zmienna `SITE_URL`). `npm run scrape` kończy się błędem także wtedy, gdy raport zawiera źródła
-zablokowane, błędne lub nieobsługiwane.
+inny adres: zmienna `SITE_URL`). Źródła zablokowane, błędne lub nieobsługiwane trafiają do logu jako
+ostrzeżenia (adnotacje w GitHub Actions), więc strona publikuje się dalej; przebieg jest nieudany tylko wtedy,
+gdy nie udało się pobrać repertuaru żadnego kina.
 
 ## Skąd są dane
 
