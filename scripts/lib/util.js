@@ -5,38 +5,157 @@ const UA =
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function request(url, { as = 'text', headers = {}, retries = 3, timeout = 30000, allow404 = false } = {}) {
+const hostLimits = new Map();
+
+async function acquireHost(hostname, limit) {
+  let state = hostLimits.get(hostname);
+  if (!state) {
+    state = { active: 0, queue: [] };
+    hostLimits.set(hostname, state);
+  }
+  if (state.active >= limit) {
+    await new Promise((resolve) => state.queue.push(resolve));
+  } else {
+    state.active++;
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const next = state.queue.shift();
+    if (next) {
+      next();
+    } else {
+      state.active--;
+      if (state.active === 0) hostLimits.delete(hostname);
+    }
+  };
+}
+
+export function classifyHttpStatus(status) {
+  if (status === 403) return 'blocked_403';
+  if (status === 404) return 'not_found_404';
+  if (status === 429) return 'rate_limit_429';
+  if (status >= 500) return 'server_5xx';
+  return 'http_error';
+}
+
+export class RequestError extends Error {
+  constructor(message, { category = 'network', status = null, fatal = false, retryAfter = null } = {}) {
+    super(message);
+    this.name = 'RequestError';
+    this.category = category;
+    this.status = status;
+    this.fatal = fatal;
+    this.retryAfter = retryAfter;
+  }
+}
+
+function retryDelay(error, attempt) {
+  if (error.retryAfter != null) return Math.min(15000, error.retryAfter);
+  return Math.min(8000, 500 * (attempt + 1) ** 2);
+}
+
+function storeCookies(cookieJar, response) {
+  if (!(cookieJar instanceof Map)) return;
+  const cookies = response.headers.getSetCookie?.() ||
+    (response.headers.get('set-cookie') ? [response.headers.get('set-cookie')] : []);
+  for (const cookie of cookies) {
+    const separator = cookie.indexOf('=');
+    if (separator <= 0) continue;
+    const name = cookie.slice(0, separator).trim();
+    const value = cookie.slice(separator + 1).split(';', 1)[0];
+    if (value) cookieJar.set(name, value);
+    else cookieJar.delete(name);
+  }
+}
+
+function retryAfterMs(response) {
+  const value = response.headers.get('retry-after');
+  if (!value) return null;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? null : Math.max(0, date - Date.now());
+}
+
+export async function request(url, {
+  as = 'text',
+  headers = {},
+  retries = 2,
+  timeout = 30000,
+  allow404 = false,
+  referer,
+  perHostLimit = 3,
+  cookieJar,
+} = {}) {
   let lastError;
+  const parsedUrl = new URL(url);
   for (let attempt = 0; attempt <= retries; attempt++) {
+    const releaseHost = await acquireHost(parsedUrl.hostname, perHostLimit);
     try {
+      const requestHeaders = {
+        'User-Agent': UA,
+        'Accept-Language': 'pl-PL,pl;q=0.9',
+        Accept: as === 'json'
+          ? 'application/json, text/plain, */*'
+          : as === 'html'
+            ? 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            : '*/*',
+        ...headers,
+      };
+      if (referer) requestHeaders.Referer = referer;
+      if (cookieJar instanceof Map && cookieJar.size) {
+        requestHeaders.Cookie = [...cookieJar].map(([name, value]) => `${name}=${value}`).join('; ');
+      }
       const res = await fetch(url, {
-        headers: { 'User-Agent': UA, 'Accept-Language': 'pl-PL,pl;q=0.9', ...headers },
+        headers: requestHeaders,
         signal: AbortSignal.timeout(timeout),
         redirect: 'follow',
       });
+      storeCookies(cookieJar, res);
       if (res.status === 404 && allow404) return null;
       if (res.status === 204) return null;
       if (!res.ok) {
-        const err = new Error(`HTTP ${res.status} ${url}`);
-        err.status = res.status;
-        // 4xx (poza 429) nie ma sensu ponawiać
-        if (res.status >= 400 && res.status < 500 && res.status !== 429) throw Object.assign(err, { fatal: true });
-        throw err;
+        const category = classifyHttpStatus(res.status);
+        const fatal = res.status >= 400 && res.status < 500 && res.status !== 429;
+        throw new RequestError(`HTTP ${res.status} ${url}`, {
+          category,
+          status: res.status,
+          fatal,
+          retryAfter: retryAfterMs(res),
+        });
       }
-      if (as === 'json') return await res.json();
+      if (as === 'json') {
+        try {
+          return await res.json();
+        } catch (error) {
+          if (error instanceof SyntaxError) {
+            throw new RequestError(`Nieprawidłowa odpowiedź JSON ${url}`, {
+              category: 'invalid_response',
+              fatal: true,
+            });
+          }
+          throw error;
+        }
+      }
       if (as === 'buffer') return Buffer.from(await res.arrayBuffer());
       return await res.text();
     } catch (err) {
-      lastError = err;
-      if (err.fatal) break;
-      await sleep(600 * (attempt + 1) ** 2);
+      lastError = err instanceof RequestError
+        ? err
+        : new RequestError(err.message || String(err), { category: 'network' });
+      if (lastError.fatal || attempt === retries) break;
+      await sleep(retryDelay(lastError, attempt));
+    } finally {
+      releaseHost();
     }
   }
   throw lastError;
 }
 
-export const getJson = (url, opts) => request(url, { ...opts, as: 'json', headers: { Accept: 'application/json', ...(opts?.headers || {}) } });
-export const getText = (url, opts) => request(url, { ...opts, as: 'text' });
+export const getJson = (url, opts) => request(url, { ...opts, as: 'json' });
+export const getText = (url, opts) => request(url, { ...opts, as: 'html' });
 export const getBuffer = (url, opts) => request(url, { ...opts, as: 'buffer' });
 
 /** Mapowanie z limitem współbieżności; błędy pojedynczych elementów nie wywracają całości. */

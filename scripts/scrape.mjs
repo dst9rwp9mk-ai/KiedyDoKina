@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scrapeHelios } from './lib/helios.js';
-import { scrapeGcf } from './lib/gcf.js';
+import { GCF_CINEMA, scrapeGcf } from './lib/gcf.js';
 import { scrapeWebCinemas } from './lib/catalog-scraper.js';
 import { buildRepertoire } from './lib/build.js';
 import { enrichWithFilmweb } from './lib/filmweb.js';
@@ -21,6 +21,8 @@ const OUT = path.join(PUBLIC, 'data/repertoire.json');
 const CACHE_DIR = path.join(ROOT, 'data');
 const HISTORY = path.join(CACHE_DIR, 'history.json');
 const RATINGS_CACHE = path.join(CACHE_DIR, 'ratings.json');
+const SCRAPE_REPORT = path.join(CACHE_DIR, 'scrape-report.json');
+const diagnosticsOnly = process.argv.includes('--diagnostics-only');
 
 const log = (...a) => console.log(...a);
 const writeJson = async (p, data, pretty = false) => {
@@ -30,6 +32,41 @@ const writeJson = async (p, data, pretty = false) => {
   await fs.rename(tmp, p); // podmiana atomowa – strona nigdy nie zobaczy połowy pliku
 };
 
+function statusForFailure(record, error) {
+  const category = error?.category || 'network';
+  return {
+    id: record.id,
+    city: record.city,
+    cinema: record.name,
+    url: record.url,
+    driver: record.driver,
+    status: category === 'blocked_403' || category === 'rate_limit_429'
+      ? 'blocked'
+      : category === 'unsupported'
+        ? 'unsupported'
+        : 'error',
+    screenings: 0,
+    errorCategory: category,
+    errorMessage: error?.message || 'scraper zakończył się bez wyniku',
+  };
+}
+
+function sourceStatuses(result, records) {
+  if (result.status === 'fulfilled' && Array.isArray(result.value?.cinemaStatuses)) {
+    return result.value.cinemaStatuses;
+  }
+  const error = result.status === 'rejected' ? result.reason : null;
+  return records.map((record) => statusForFailure(record, error));
+}
+
+function logReportSummary(statusCounts) {
+  log(`Raport kin: ${Object.entries(statusCounts).map(([status, count]) => `${status} ${count}`).join(', ')} → ${path.relative(ROOT, SCRAPE_REPORT)}`);
+  if (statusCounts.blocked + statusCounts.error + statusCounts.unsupported > 0) {
+    console.error('✖ Scraper wykrył zablokowane, błędne lub nieobsługiwane źródła; CI oznaczy ten przebieg jako nieudany.');
+    process.exitCode = 1;
+  }
+}
+
 async function main() {
   const started = Date.now();
   const now = nowWarsaw();
@@ -38,11 +75,32 @@ async function main() {
 
   // awaria jednego źródła nie przerywa pracy – zostaje jego poprzedni repertuar
   const [previous, ...results] = await Promise.allSettled([
-    readPrevious(OUT),
+    diagnosticsOnly ? Promise.resolve(null) : readPrevious(OUT),
     scrapeHelios(HELIOS_RECORDS, log),
     scrapeGcf(log),
     scrapeWebCinemas(WEB_RECORDS, log),
   ]);
+  const cinemaStatuses = [
+    ...sourceStatuses(results[0], HELIOS_RECORDS),
+    ...sourceStatuses(results[1], [GCF_CINEMA]),
+    ...sourceStatuses(results[2], WEB_RECORDS),
+  ].sort((a, b) => a.city.localeCompare(b.city, 'pl') || a.cinema.localeCompare(b.cinema, 'pl'));
+  const statusCounts = Object.fromEntries(
+    ['ok', 'empty', 'blocked', 'error', 'unsupported'].map((status) => [
+      status,
+      cinemaStatuses.filter((entry) => entry.status === status).length,
+    ]),
+  );
+  await writeJson(SCRAPE_REPORT, {
+    generatedAt: now,
+    summary: statusCounts,
+    cinemas: cinemaStatuses,
+  }, true);
+  if (diagnosticsOnly) {
+    logReportSummary(statusCounts);
+    return;
+  }
+
   const [helios, gcf, web] = [HELIOS, GCF, WEB].map((source, i) => settleSource(source, results[i], previous.value, now));
   const previousImages = new Map(
     [...(previous.value?.films || []), ...(previous.value?.upcoming || [])]
@@ -110,6 +168,7 @@ async function main() {
 
   await writeJson(OUT, { ...out, sources });
   log(`✔ Zapisano ${out.stats.films} tytułów, ${out.stats.screenings} seansów, ${out.stats.upcoming} zapowiedzi → ${path.relative(ROOT, OUT)} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+  logReportSummary(statusCounts);
 }
 
 main().catch((err) => {

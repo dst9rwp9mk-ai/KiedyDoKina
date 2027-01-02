@@ -67,12 +67,13 @@ Skrót na iPhonie: otwórz adres strony w Safari, stuknij Udostępnij, potem „
 
 Strona prosi serwer o świeży repertuar przy każdym otwarciu i po powrocie do niej; w Ustawieniach jest też
 przycisk „Odśwież dane z kin”. Poprzedni repertuar zostaje na ekranie, aż nowy będzie gotowy (zwykle około pół minuty).
-Serwer pobiera dane najwyżej raz na 5 minut. Obecnie skrypt nie pobiera ocen z serwisów zewnętrznych ani plakatów.
+Serwer pobiera dane najwyżej raz na 5 minut. Scraper aktualizuje repertuar, oceny oraz zdalne adresy plakatów i teł.
 
 Dane można też pobierać bez otwierania strony:
 
 ```bash
 npm run scrape             # ręcznie
+npm run scrape:diagnose    # tylko diagnostyka kin; bez ocen i obrazów
 npm run schedule:install   # codziennie o 6:30 (inna godzina: npm run schedule:install -- 7:15)
 npm run schedule:status    # stan zadania i ostatnie wpisy logu
 npm run schedule:uninstall
@@ -81,10 +82,14 @@ npm run schedule:uninstall
 Harmonogram korzysta z `launchd`, czyli działa na **macOS**. Na Linuksie wystarczy wpis w cronie
 uruchamiający `npm run scrape`.
 
-Jeśli pobranie danych kina się nie uda albo kino zwróci pusty repertuar, skrypt **zostawia jego poprzednie seanse**
-i wykonuje dalsze etapy. W Ustawieniach widać datę danych i status pobierania. Na GitHub Actions, gdzie nie ma
+Jeśli pobranie kina zakończy się błędem, będzie zablokowane albo nieobsługiwane, skrypt **zostawia jego poprzednie seanse**
+i raportuje problem. Poprawnie rozpoznany pusty repertuar nie zachowuje nieaktualnych seansów. Raport ze statusem każdego
+kina jest zapisywany w `data/scrape-report.json`; błędy i nieobsługiwane strony kończą przebieg kodem błędu.
+Tryb diagnostyczny pobiera tylko repertuary i zapisuje ten raport, bez aktualizacji ocen, plakatów ani gotowych danych strony.
+W Ustawieniach widać datę danych i status pobierania. Na GitHub Actions, gdzie nie ma
 lokalnych danych, poprzedni repertuar pochodzi z opublikowanej strony (`https://<właściciel>.github.io/<repo>/`,
-inny adres: zmienna `SITE_URL`). Skrypt kończy się błędem tylko wtedy, gdy poprzednich danych nie da się odczytać lub nie ma ich wcale.
+inny adres: zmienna `SITE_URL`). `npm run scrape` kończy się błędem także wtedy, gdy raport zawiera źródła
+zablokowane, błędne lub nieobsługiwane.
 
 ## Skąd są dane
 
@@ -93,13 +98,15 @@ inny adres: zmienna `SITE_URL`). Skrypt kończy się błędem tylko wtedy, gdy p
 | Katalog kin | 207 wpisów z miastami, adresami i linkami do repertuarów | `scripts/cinemas.json` |
 | Helios | API `api.helios.pl/api/v1`, dopasowanie placówek według miasta i adresu | `scripts/lib/helios.js` |
 | GCF | parsowanie stron repertuaru Gdyńskiego Centrum Filmowego | `scripts/lib/gcf.js` |
-| Pozostałe kina | repertuar z danych strukturalnych udostępnionych na stronie kina | `scripts/lib/catalog-scraper.js` |
+| Cinema City | API repertuaru z identyfikatorami wykrywanymi na stronie kina | `scripts/lib/catalog-scraper.js` |
+| Multikino | mikroserwis repertuaru z identyfikatorem i sesją odczytanymi ze strony kina | `scripts/lib/catalog-scraper.js` |
+| Pozostałe kina | adapter JSON-LD albo źródło biletowe/agregator z jawnym statusem obsługi | `scripts/lib/catalog-scraper.js` |
 
 Scalanie (`scripts/lib/build.js`): ten sam film z różnych kin łączony jest po tytule i reżyserze,
 ukraińskie wersje Heliosa trafiają pod film główny, a dopiski GCF w tytule („| NAPISY”, „| BALET W KINIE”)
 stają się wersją językową albo etykietą cyklu. `data/history.json` pamięta, od kiedy tytuł jest na afiszu.
-Strony kin różnią się formatem; dla pozostałych źródeł scraper odczytuje dane strukturalne. Jeśli dana strona
-ich nie publikuje albo jest niedostępna, jej poprzednie seanse zostają zachowane.
+Strony kin różnią się formatem. Jeśli strona nie publikuje obsługiwanej struktury albo jest niedostępna, jej status
+trafia do raportu, a poprzednie seanse zostają zachowane do czasu poprawienia źródła.
 
 Dwie rzeczy, o których warto wiedzieć:
 

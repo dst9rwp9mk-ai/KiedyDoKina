@@ -3,1242 +3,1451 @@
     "city": "Aleksandrów Kujawski",
     "name": "Miejskie Centrum Kultury",
     "address": "ul. Parkowa 3, 87-700 Aleksandrów Kujawski",
-    "url": "https://biletyna.pl/Aleksandrow-Kujawski"
+    "url": "https://biletyna.pl/Aleksandrow-Kujawski",
+    "driver": "aggregator"
   },
   {
     "city": "Aleksandrów Łódzki",
     "name": "Kino Spójnia",
     "address": "ul. 1 Maja 17/19",
-    "url": "https://kinospojnia.pl"
+    "url": "https://kinospojnia.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Bełchatów",
     "name": "Helios",
     "address": "ul. Kolejowa 6",
-    "url": "https://helios.pl/belchatow/kino-helios"
+    "url": "https://helios.pl/belchatow/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Biała Podlaska",
     "name": "Cinema City",
     "address": "ul. Brzeska 27",
-    "url": "https://www.cinema-city.pl/kina/biala-podlaska"
+    "url": "https://www.cinema-city.pl/kina/biala-podlaska",
+    "driver": "cinema-city"
   },
   {
     "city": "Białystok",
     "name": "Helios Alfa Dream",
     "address": "ul. Świętojańska 15",
-    "url": "https://helios.pl/bialystok/kino-helios-alfa"
+    "url": "https://helios.pl/bialystok/kino-helios-alfa",
+    "driver": "helios"
   },
   {
     "city": "Białystok",
     "name": "Helios Biała",
     "address": "ul. Czesława Miłosza 2",
-    "url": "https://helios.pl/bialystok/kino-helios-biala"
+    "url": "https://helios.pl/bialystok/kino-helios-biala",
+    "driver": "helios"
   },
   {
     "city": "Białystok",
     "name": "Helios Jurowiecka",
     "address": "ul. Jurowiecka 1",
-    "url": "https://helios.pl/bialystok/kino-helios-jurowiecka"
+    "url": "https://helios.pl/bialystok/kino-helios-jurowiecka",
+    "driver": "helios"
   },
   {
     "city": "Białystok",
     "name": "Białostocki Ośrodek Kultury Kino Forum",
     "address": "ul. Legionowa 5",
-    "url": "https://bok.bialystok.pl/repertuar/"
+    "url": "https://bok.bialystok.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Bielsko-Biała",
     "name": "Cinema City",
     "address": "ul. Leszczyńska 20",
-    "url": "https://www.cinema-city.pl/kina/bielsko-biala"
+    "url": "https://www.cinema-city.pl/kina/bielsko-biala",
+    "driver": "cinema-city"
   },
   {
     "city": "Bielsko-Biała",
     "name": "Helios",
     "address": "ul. Mostowa 5",
-    "url": "https://helios.pl/bielsko-biala/kino-helios"
+    "url": "https://helios.pl/bielsko-biala/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Bydgoszcz",
     "name": "Cinema City",
     "address": "ul. Jagiellońska 39-47",
-    "url": "https://www.cinema-city.pl/kina/bydgoszcz"
+    "url": "https://www.cinema-city.pl/kina/bydgoszcz",
+    "driver": "cinema-city"
   },
   {
     "city": "Bydgoszcz",
     "name": "Helios",
     "address": "ul. Fordońska 141",
-    "url": "https://helios.pl/bydgoszcz/kino-helios"
+    "url": "https://helios.pl/bydgoszcz/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Bydgoszcz",
     "name": "Kino Orzeł",
     "address": "ul. Marcinkowskiego 12",
-    "url": "https://www.kino-orzel.pl/"
+    "url": "https://www.kino-orzel.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Bydgoszcz",
     "name": "Multikino",
     "address": "ul. Focha 48",
-    "url": "https://www.multikino.pl/repertuar/bydgoszcz/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/bydgoszcz/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Bytom",
     "name": "Cinema City",
     "address": "pl. T. Kościuszki 1",
-    "url": "https://www.cinema-city.pl/kina/bytom"
+    "url": "https://www.cinema-city.pl/kina/bytom",
+    "driver": "cinema-city"
   },
   {
     "city": "Chełmno",
     "name": "Kinoteatr Rondo",
     "address": "ul. Dworcowa 23",
-    "url": "https://kinorondo.pl/"
+    "url": "https://kinorondo.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Ciechocinek",
     "name": "Kino Zdrój",
     "address": "ul. Żelazna 5, 87-720 Ciechocinek",
-    "url": "www.mck.ciechocinek.pl/bilety"
+    "url": "https://www.mck.ciechocinek.pl/bilety",
+    "driver": "jsonld"
   },
   {
     "city": "Cieszyn",
     "name": "Cinema City",
     "address": "ul. Wojciecha Korfantego 23",
-    "url": "https://www.cinema-city.pl/kina/cieszyn"
+    "url": "https://www.cinema-city.pl/kina/cieszyn",
+    "driver": "cinema-city"
   },
   {
     "city": "Czechowice-Dziedzice",
     "name": "Multikino",
     "address": "ul. Legionów 83A",
-    "url": "https://www.multikino.pl/repertuar/czechowice-dziedzice/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/czechowice-dziedzice/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Częstochowa",
     "name": "Cinema City Galeria Jurajska",
     "address": "al. Wojska Polskiego 207",
-    "url": "https://www.cinema-city.pl/kina/jurajska"
+    "url": "https://www.cinema-city.pl/kina/jurajska",
+    "driver": "cinema-city"
   },
   {
     "city": "Częstochowa",
     "name": "Cinema City Wolność",
     "address": "al. Kościuszki 5",
-    "url": "https://www.cinema-city.pl/kina/wolnosc"
+    "url": "https://www.cinema-city.pl/kina/wolnosc",
+    "driver": "cinema-city"
   },
   {
     "city": "Częstochowa",
     "name": "Kino Studyjne OKF Iluzja Częstochowa",
     "address": "Al. Najświętszej Maryi Panny 64 42-217 Częstochowa",
-    "url": "https://bilety.okf.czest.pl/MSI/mvc/pl"
+    "url": "https://bilety.okf.czest.pl/MSI/mvc/pl",
+    "driver": "ticketing"
   },
   {
     "city": "Dąbrowa Górnicza",
     "name": "Helios Dream",
     "address": "ul. Jana III Sobieskiego 6",
-    "url": "https://helios.pl/dabrowa-gornicza/kino-helios"
+    "url": "https://helios.pl/dabrowa-gornicza/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Elbląg",
     "name": "Cinema City",
     "address": "ul. Teatralna 5",
-    "url": "https://www.cinema-city.pl/kina/elblag"
+    "url": "https://www.cinema-city.pl/kina/elblag",
+    "driver": "cinema-city"
   },
   {
     "city": "Elbląg",
     "name": "Kino Światowid",
     "address": "Plac Jagiellończyka 1, 82-300 Elbląg",
-    "url": "https://bilet.swiatowid.elblag.pl"
+    "url": "https://bilet.swiatowid.elblag.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Elbląg",
     "name": "Multikino Ogrody",
     "address": "ul. Płk. Stanisława Dąbka 152",
-    "url": "https://www.multikino.pl/repertuar/elblag-ogrody/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/elblag-ogrody/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Gdańsk",
     "name": "Cinema1",
     "address": "ul. Schuberta 102A",
-    "url": "https://cinemaone.pl/repertuar/"
+    "url": "https://cinemaone.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Gdańsk",
     "name": "Helios Forum Dream",
     "address": "Targ Sienny 7",
-    "url": "https://helios.pl/gdansk/kino-helios-forum"
+    "url": "https://helios.pl/gdansk/kino-helios-forum",
+    "driver": "helios"
   },
   {
     "city": "Gdańsk",
     "name": "Helios Metropolia",
     "address": "ul. Kilińskiego 4",
-    "url": "https://helios.pl/gdansk/kino-helios-metropolia"
+    "url": "https://helios.pl/gdansk/kino-helios-metropolia",
+    "driver": "helios"
   },
   {
     "city": "Gdańsk",
     "name": "Kino Kameralne Cafe",
     "address": "ul. Lektykarska 4",
-    "url": "https://www.kinokameralnecafe.pl/"
+    "url": "https://www.kinokameralnecafe.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Gdańsk",
     "name": "Kino Muzeum",
     "address": "pl. Bartoszewskiego 1",
-    "url": "https://bilety.muzeum1939.pl/rezerwacja/wydarzenie.html?idg=3&idl=1&d=3"
+    "url": "https://bilety.muzeum1939.pl/rezerwacja/wydarzenie.html?idg=3&idl=1&d=3",
+    "driver": "ticketing"
   },
   {
     "city": "Gdańsk",
     "name": "Kino Spektrum",
     "address": "ul. Garncarska 18/20",
-    "url": "https://bilety.kinospektrum.pl"
+    "url": "https://bilety.kinospektrum.pl/",
+    "driver": "ticketing"
   },
   {
     "city": "Gdańsk",
     "name": "Kino Żak",
     "address": "al. Grunwaldzka 195/197",
-    "url": "https://klubzak.com.pl/pl/kalendarz"
+    "url": "https://klubzak.com.pl/pl/kalendarz",
+    "driver": "jsonld"
   },
   {
     "city": "Gdańsk",
     "name": "Multikino",
     "address": "Aleja Zwycięstwa 14",
-    "url": "https://www.multikino.pl/repertuar/gdansk/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/gdansk/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Gdynia",
     "name": "Gdyńskie Centrum Filmowe",
     "address": "pl. Grunwaldzki 2",
-    "url": "https://gcf.org.pl/kino-studyjne/"
+    "url": "https://gcf.org.pl/kino-studyjne/",
+    "driver": "gcf"
   },
   {
     "city": "Gdynia",
     "name": "Helios Dream IMAX",
     "address": "ul. Kazimierza Górskiego 2",
-    "url": "https://helios.pl/gdynia/kino-helios"
+    "url": "https://helios.pl/gdynia/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Gliwice",
     "name": "Cinema City",
     "address": "ul. Lipowa 1",
-    "url": "https://www.cinema-city.pl/kina/gliwice"
+    "url": "https://www.cinema-city.pl/kina/gliwice",
+    "driver": "cinema-city"
   },
   {
     "city": "Gliwice",
     "name": "Kino AMOK",
     "address": "ul. Dolnych Wałów 3, 44-100 Gliwice",
-    "url": "https://amok.gliwice.pl/repertuar/"
+    "url": "https://amok.gliwice.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Głogów",
     "name": "Multikino",
     "address": "ul. Marszałka Józefa Piłsudskiego 19",
-    "url": "https://www.multikino.pl/repertuar/glogow/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/glogow/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Głowno",
     "name": "Kino Racjonalizator",
     "address": "ul. Kopernika 45",
-    "url": "https://kinoracjonalizator.pl/"
+    "url": "https://kinoracjonalizator.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Gniezno",
     "name": "Helios",
     "address": "ul. Pałucka 2",
-    "url": "https://helios.pl/gniezno/kino-helios"
+    "url": "https://helios.pl/gniezno/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Gorzów Wielkopolski",
     "name": "Helios",
     "address": "al. Konstytucji 3-go Maja 102",
-    "url": "https://helios.pl/gorzow-wielkopolski/kino-helios"
+    "url": "https://helios.pl/gorzow-wielkopolski/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Gorzów Wielkopolski",
     "name": "Multikino",
     "address": "ul. Kombatantów 30",
-    "url": "https://www.multikino.pl/repertuar/gorzow-wielkopolski/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/gorzow-wielkopolski/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Grudziądz",
     "name": "Helios Dream",
     "address": "ul. Chełmińska 4",
-    "url": "https://helios.pl/grudziadz/kino-helios"
+    "url": "https://helios.pl/grudziadz/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Inowrocław",
     "name": "Kinomax",
     "address": "ul. Jana Molla 3",
-    "url": "https://kinomax.info.pl/gramy-teraz"
+    "url": "https://kinomax.info.pl/gramy-teraz",
+    "driver": "jsonld"
   },
   {
     "city": "Janki",
     "name": "Cinema City Warszawa - Janki",
     "address": "ul. Mszczonowska 3",
-    "url": "https://www.cinema-city.pl/kina/janki"
+    "url": "https://www.cinema-city.pl/kina/janki",
+    "driver": "cinema-city"
   },
   {
     "city": "Jaworzno",
     "name": "Multikino",
     "address": "ul. Grunwaldzka 59",
-    "url": "https://www.multikino.pl/repertuar/jaworzno/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/jaworzno/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Jelenia Góra",
     "name": "Helios",
     "address": "al. Jana Pawła II 51",
-    "url": "https://helios.pl/jelenia-gora/kino-helios"
+    "url": "https://helios.pl/jelenia-gora/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Kalisz",
     "name": "Helios",
     "address": "ul. Górnośląska 82",
-    "url": "https://helios.pl/kalisz/kino-helios"
+    "url": "https://helios.pl/kalisz/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Kalisz",
     "name": "Multikino",
     "address": "ul. 3 Maja 1",
-    "url": "https://www.multikino.pl/repertuar/kalisz/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/kalisz/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Katowice",
     "name": "Cinema City Punkt 44",
     "address": "ul. Gliwicka 44",
-    "url": "https://www.cinema-city.pl/kina/punkt44"
+    "url": "https://www.cinema-city.pl/kina/punkt44",
+    "driver": "cinema-city"
   },
   {
     "city": "Katowice",
     "name": "Cinema City Silesia",
     "address": "ul. Chorzowska 107",
-    "url": "https://www.cinema-city.pl/kina/silesia"
+    "url": "https://www.cinema-city.pl/kina/silesia",
+    "driver": "cinema-city"
   },
   {
     "city": "Katowice",
     "name": "Helios Dream",
     "address": "ul. Kościuszki 229",
-    "url": "https://helios.pl/katowice/kino-helios"
+    "url": "https://helios.pl/katowice/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Katowice",
     "name": "Kino Kosmos",
     "address": "ul. Sokolska 66",
-    "url": "https://kosmos.katowice.pl/"
+    "url": "https://kosmos.katowice.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Katowice",
     "name": "Kino Studyjne Światowid",
     "address": "ul. 3 Maja 7",
-    "url": "http://www.swiatowid.katowice.pl/"
+    "url": "http://www.swiatowid.katowice.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Katowice",
     "name": "Kinoteatr Rialto",
     "address": "ul. św. Jana 24",
-    "url": "http://www.rialto.katowice.pl/"
+    "url": "http://www.rialto.katowice.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Katowice",
     "name": "Multikino",
     "address": "ul. 3 Maja 30",
-    "url": "https://www.multikino.pl/repertuar/katowice/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/katowice/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Kędzierzyn-Koźle",
     "name": "Helios",
     "address": "al. Armii Krajowej 38",
-    "url": "https://helios.pl/kedzierzyn-kozle/kino-helios"
+    "url": "https://helios.pl/kedzierzyn-kozle/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Kielce",
     "name": "Helios Dream",
     "address": "ul. Świętokrzyska 20",
-    "url": "https://helios.pl/kielce/kino-helios"
+    "url": "https://helios.pl/kielce/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Kielce",
     "name": "Kino Moskwa",
     "address": "ul. Stanisława Staszica 5",
-    "url": "https://kinomoskwa.pl/repertuar/"
+    "url": "https://kinomoskwa.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Kielce",
     "name": "Multikino",
     "address": "ul. Warszawska 26",
-    "url": "https://www.multikino.pl/repertuar/kielce/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/kielce/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Kłodzko",
     "name": "Multikino",
     "address": "ul. Noworudzka 2",
-    "url": "https://www.multikino.pl/repertuar/klodzko/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/klodzko/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Konin",
     "name": "Helios",
     "address": "ul. Paderewskiego 8",
-    "url": "https://helios.pl/konin/kino-helios"
+    "url": "https://helios.pl/konin/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Końskie",
     "name": "KCK Kino Pegaz",
     "address": "ul. Partyzantów 9",
-    "url": "https://biletyna.pl/Konskie#list"
+    "url": "https://biletyna.pl/Konskie",
+    "driver": "aggregator"
   },
   {
     "city": "Koszalin",
     "name": "Helios Dream",
     "address": "ul. Jana Pawła II 20",
-    "url": "https://helios.pl/koszalin/kino-helios-galeria-emka"
+    "url": "https://helios.pl/koszalin/kino-helios-galeria-emka",
+    "driver": "helios"
   },
   {
     "city": "Koszalin",
     "name": "Kino Kryterium CK105",
     "address": "ul. Zwycięstwa 105",
-    "url": "https://ck105.koszalin.pl/kino-kryterium/repertuar"
+    "url": "https://ck105.koszalin.pl/kino-kryterium/repertuar",
+    "driver": "jsonld"
   },
   {
     "city": "Koszalin",
     "name": "Multikino",
     "address": "ul. Paderewskiego 1",
-    "url": "https://www.multikino.pl/repertuar/koszalin/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/koszalin/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Kraków",
     "name": "Cinema City Bonarka",
     "address": "ul. Kamieńskiego 11",
-    "url": "https://www.cinema-city.pl/kina/bonarka"
+    "url": "https://www.cinema-city.pl/kina/bonarka",
+    "driver": "cinema-city"
   },
   {
     "city": "Kraków",
     "name": "Cinema City Galeria Kazimierz",
     "address": "ul. Podgórska 34",
-    "url": "https://www.cinema-city.pl/kina/kazimierz"
+    "url": "https://www.cinema-city.pl/kina/kazimierz",
+    "driver": "cinema-city"
   },
   {
     "city": "Kraków",
     "name": "Cinema City Zakopianka",
     "address": "ul. Zakopiańska 62",
-    "url": "https://www.cinema-city.pl/kina/zakopianka"
+    "url": "https://www.cinema-city.pl/kina/zakopianka",
+    "driver": "cinema-city"
   },
   {
     "city": "Kraków",
     "name": "Kino Agrafka",
     "address": "ul. Krowoderska 8",
-    "url": "https://www.kinoagrafka.pl"
+    "url": "https://www.kinoagrafka.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Kraków",
     "name": "Kino Kijów",
     "address": "al. Krasińskiego 34",
-    "url": "https://kupbilet.kijow.pl/MSI/mvc/pl"
+    "url": "https://kupbilet.kijow.pl/MSI/mvc/pl",
+    "driver": "ticketing"
   },
   {
     "city": "Kraków",
     "name": "Kino Kika",
     "address": "ul. Krasickiego 18",
-    "url": "https://bilety.kinokika.pl"
+    "url": "https://bilety.kinokika.pl/",
+    "driver": "ticketing"
   },
   {
     "city": "Kraków",
     "name": "Kino Mikro",
     "address": "ul. Lea 5",
-    "url": "https://kinomikro.pl/repertuar/"
+    "url": "https://kinomikro.pl/repertuar/",
+    "driver": "jsonld",
+    "sharedUrlGroup": "kinomikro-repertuar"
   },
   {
     "city": "Kraków",
     "name": "Kino Mikro Bronowice",
     "address": "ul. Stawowa 61",
-    "url": "https://kinomikro.pl/repertuar/"
+    "url": "https://kinomikro.pl/repertuar/",
+    "driver": "jsonld",
+    "sharedUrlGroup": "kinomikro-repertuar"
   },
   {
     "city": "Kraków",
     "name": "Kino Paradox",
     "address": "ul. Krupnicza 38",
-    "url": "https://kinoparadox.pl/repertuar/"
+    "url": "https://kinoparadox.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Kraków",
     "name": "Kino Pod Baranami",
     "address": "Rynek Główny 27",
-    "url": "https://www.kinopodbaranami.pl/"
+    "url": "https://www.kinopodbaranami.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Kraków",
     "name": "Kino Sfinks",
     "address": "os. Górali 5",
-    "url": "https://ksk.systembiletowy.pl"
+    "url": "https://ksk.systembiletowy.pl/",
+    "driver": "ticketing"
   },
   {
     "city": "Kraków",
     "name": "Multikino",
     "address": "ul. Dobrego Pasterza 128",
-    "url": "https://www.multikino.pl/repertuar/krakow/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/krakow/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Kraśnik",
     "name": "Kino Metalowiec",
     "address": "al. Niepodległości 44",
-    "url": "http://kino.krasnik.eu/index.php?page=repertuar"
+    "url": "http://kino.krasnik.eu/index.php?page=repertuar",
+    "driver": "jsonld"
   },
   {
     "city": "Krosno",
     "name": "Helios",
     "address": "ul. Bieszczadzka 29",
-    "url": "https://helios.pl/krosno/kino-helios"
+    "url": "https://helios.pl/krosno/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Legionowo",
     "name": "Helios",
     "address": "ul. Józefa Piłsudskiego 31C",
-    "url": "https://helios.pl/legionowo/kino-helios"
+    "url": "https://helios.pl/legionowo/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Legnica",
     "name": "Helios",
     "address": "ul. Najświętszej Marii Panny 9",
-    "url": "https://helios.pl/legnica/kino-helios"
+    "url": "https://helios.pl/legnica/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Leszno",
     "name": "Multikino",
     "address": "al. Konstytucji 3 Maja 12",
-    "url": "https://www.multikino.pl/repertuar/leszno/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/leszno/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Lubin",
     "name": "Helios",
     "address": "ul. Gen. Władysława Sikorskiego 20",
-    "url": "https://helios.pl/lubin/kino-helios"
+    "url": "https://helios.pl/lubin/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Lublin",
     "name": "Centrum Kultury",
     "address": "ul. Peowiaków 12",
-    "url": "https://ck-lublin.bilety24.pl"
+    "url": "https://ck-lublin.bilety24.pl/",
+    "driver": "ticketing"
   },
   {
     "city": "Lublin",
     "name": "Cinema City Felicity",
     "address": "al. Wincentego Witosa 32",
-    "url": "https://www.cinema-city.pl/kina/felicity"
+    "url": "https://www.cinema-city.pl/kina/felicity",
+    "driver": "cinema-city"
   },
   {
     "city": "Lublin",
     "name": "Cinema City Plaza",
     "address": "ul. Lipowa 13",
-    "url": "https://www.cinema-city.pl/kina/lublinplaza"
+    "url": "https://www.cinema-city.pl/kina/lublinplaza",
+    "driver": "cinema-city"
   },
   {
     "city": "Lublin",
     "name": "Kino Bajka",
     "address": "ul. Radziszewskiego 8",
-    "url": "https://kinobajka.pl"
+    "url": "https://kinobajka.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Lublin",
     "name": "Multikino",
     "address": "Aleja Spółdzielczości Pracy 36B",
-    "url": "https://www.multikino.pl/repertuar/lublin/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/lublin/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Łomża",
     "name": "Helios Dream",
     "address": "al. Legionów 46",
-    "url": "https://helios.pl/lomza/kino-helios"
+    "url": "https://helios.pl/lomza/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Łódź",
     "name": "Cinema City Manufaktura",
     "address": "ul. Drewnowska 58",
-    "url": "https://www.cinema-city.pl/kina/manufaktura"
+    "url": "https://www.cinema-city.pl/kina/manufaktura",
+    "driver": "cinema-city"
   },
   {
     "city": "Łódź",
     "name": "Helios Dream",
     "address": "al. Politechniki 1",
-    "url": "https://helios.pl/lodz/kino-helios"
+    "url": "https://helios.pl/lodz/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Łódź",
     "name": "Kino Charlie",
     "address": "ul. Piotrkowska 203/205",
-    "url": "https://www.charlie.pl/"
+    "url": "https://www.charlie.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Łódź",
     "name": "Kino Kinematograf",
     "address": "pl. Zwycięstwa 1",
-    "url": "https://muzeumkinematografii.pl/kino/repertuar-kina/"
+    "url": "https://muzeumkinematografii.pl/kino/repertuar-kina/",
+    "driver": "jsonld"
   },
   {
     "city": "Łódź",
     "name": "Kino NCKF",
     "address": "ul. Targowa 1/3",
-    "url": "https://ec1lodz.pl/narodowe-centrum-kultury-filmowej/repertuar-kina"
+    "url": "https://ec1lodz.pl/narodowe-centrum-kultury-filmowej/repertuar-kina",
+    "driver": "jsonld"
   },
   {
     "city": "Łódź",
     "name": "Multikino",
     "address": "al. Piłsudskiego 5",
-    "url": "https://www.multikino.pl/repertuar/lodz/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/lodz/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Mielec",
     "name": "Multikino",
     "address": "ul. Powstańców Warszawy 4",
-    "url": "https://www.multikino.pl/repertuar/mielec/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/mielec/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Nowy Sącz",
     "name": "Helios",
     "address": "ul. Lwowska 80",
-    "url": "https://helios.pl/nowy-sacz/kino-helios"
+    "url": "https://helios.pl/nowy-sacz/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Nowy Sącz",
     "name": "Kino Sokół",
     "address": "ul. Długosza 3",
-    "url": "https://www.kino-sokol.pl/"
+    "url": "https://www.kino-sokol.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Oborniki Śląskie",
     "name": "Kino Astra",
     "address": "Adres: ul. Dworcowa 43, Oborniki Śląskie",
-    "url": "https://kulturalne-oborniki.bilety24.pl/repertuar/"
+    "url": "https://kulturalne-oborniki.bilety24.pl/repertuar/",
+    "driver": "ticketing"
   },
   {
     "city": "Olsztyn",
     "name": "Helios Dream",
     "address": "al. Piłsudskiego 16",
-    "url": "https://helios.pl/olsztyn/kino-helios"
+    "url": "https://helios.pl/olsztyn/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Olsztyn",
     "name": "Kino Studyjne Awangarda 2",
     "address": "Plac Jana Pawła II 2/3",
-    "url": "https://www.awangarda.olsztyn.pl/index.php?option=com_content&view=article&id=77&Itemid=104"
+    "url": "https://www.awangarda.olsztyn.pl/index.php?option=com_content&view=article&id=77&Itemid=104",
+    "driver": "jsonld"
   },
   {
     "city": "Olsztyn",
     "name": "Multikino",
     "address": "ul. Tuwima 26",
-    "url": "https://www.multikino.pl/repertuar/olsztyn/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/olsztyn/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Opole",
     "name": "Helios Karolinka Dream",
     "address": "ul. Wrocławska 152/154",
-    "url": "https://helios.pl/opole/kino-helios-karolinka"
+    "url": "https://helios.pl/opole/kino-helios-karolinka",
+    "driver": "helios"
   },
   {
     "city": "Opole",
     "name": "Helios Solaris",
     "address": "pl. Kopernika 17",
-    "url": "https://helios.pl/opole/kino-helios-solaris"
+    "url": "https://helios.pl/opole/kino-helios-solaris",
+    "driver": "helios"
   },
   {
     "city": "Opole",
     "name": "Kino Meduza",
     "address": "ul. Oleska 45 / 45-052 Opole",
-    "url": "https://kinomeduza.pl/repertuar/"
+    "url": "https://kinomeduza.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Ostrów Wielkopolski",
     "name": "Helios",
     "address": "ul. Kaliska 120",
-    "url": "https://helios.pl/ostrow-wielkopolski/kino-helios"
+    "url": "https://helios.pl/ostrow-wielkopolski/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Pabianice",
     "name": "Helios",
     "address": "ul. Grobelna 8",
-    "url": "https://helios.pl/pabianice/kino-helios"
+    "url": "https://helios.pl/pabianice/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Piła",
     "name": "Helios",
     "address": "al. Powstańców Wlkp. 99",
-    "url": "https://helios.pl/pila/kino-helios"
+    "url": "https://helios.pl/pila/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Piotrków Trybunalski",
     "name": "Helios",
     "address": "ul. Słowackiego 123",
-    "url": "https://helios.pl/piotrkow-trybunalski/kino-helios"
+    "url": "https://helios.pl/piotrkow-trybunalski/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Płock",
     "name": "Helios",
     "address": "ul. Wyszogrodzka 144",
-    "url": "https://helios.pl/plock/kino-helios"
+    "url": "https://helios.pl/plock/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Płock",
     "name": "NoveKino Przedwiośnie",
     "address": "ul. Tumska 5a",
-    "url": "http://www.novekino.pl/kina/przedwiosnie/index.php"
+    "url": "http://www.novekino.pl/kina/przedwiosnie/index.php",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Cinema City Kinepolis",
     "address": "ul. Bolesława Krzywoustego 72",
-    "url": "https://www.cinema-city.pl/kina/kinepolis"
+    "url": "https://www.cinema-city.pl/kina/kinepolis",
+    "driver": "cinema-city"
   },
   {
     "city": "Poznań",
     "name": "Cinema City Plaza",
     "address": "ul. K. Drużbickiego 2",
-    "url": "https://www.cinema-city.pl/kina/poznanplaza"
+    "url": "https://www.cinema-city.pl/kina/poznanplaza",
+    "driver": "cinema-city"
   },
   {
     "city": "Poznań",
     "name": "Helios Dream",
     "address": "ul. Pleszewska 1",
-    "url": "https://helios.pl/poznan/kino-helios"
+    "url": "https://helios.pl/poznan/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Poznań",
     "name": "Kino Apollo",
     "address": "ul. Ratajczaka 18",
-    "url": "https://kinoapollo.pl/"
+    "url": "https://kinoapollo.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Kino Bułgarska 19",
     "address": "ul. Bułgarska 19",
-    "url": "http://kinobulgarska19.pl/"
+    "url": "http://kinobulgarska19.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Kino Malta",
     "address": "ul. Rybaki 6a",
-    "url": "https://www.kinomalta.pl/"
+    "url": "https://www.kinomalta.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Kino Muza",
     "address": "ul. Św. Marcin 30",
-    "url": "https://www.kinomuza.pl/"
+    "url": "https://www.kinomuza.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Kino Pałacowe",
     "address": "ul. Św. Marcin 80/82",
-    "url": "https://kinopalacowe.pl/"
+    "url": "https://kinopalacowe.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Kino Rialto",
     "address": "ul. Dąbrowskiego 38",
-    "url": "https://www.kinorialto.poznan.pl/"
+    "url": "https://www.kinorialto.poznan.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Poznań",
     "name": "Multikino Stary Browar",
     "address": "ul. Półwiejska 42",
-    "url": "https://www.multikino.pl/repertuar/poznan-stary-browar/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/poznan-stary-browar/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Pruszków",
     "name": "Multikino",
     "address": "ul. Sienkiewicza 19",
-    "url": "https://www.multikino.pl/repertuar/pruszkow/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/pruszkow/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Przemyśl",
     "name": "Helios",
     "address": "ul. Wojciecha Brudzewskiego 1",
-    "url": "https://helios.pl/przemysl/kino-helios"
+    "url": "https://helios.pl/przemysl/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Puławy",
     "name": "Kino Sybilla",
     "address": "al. Partyzantów 6",
-    "url": "https://www.novekino.pl/kina/sybilla/"
+    "url": "https://www.novekino.pl/kina/sybilla/",
+    "driver": "jsonld"
   },
   {
     "city": "Pyrzyce",
     "name": "Kino PDK",
     "address": "Plac Wolności",
-    "url": "https://pdkpyrzyce.pl/kino"
+    "url": "https://pdkpyrzyce.pl/kino",
+    "driver": "jsonld"
   },
   {
     "city": "Racibórz",
     "name": "Kino Bałtyk",
     "address": "ul. Londzina 13",
-    "url": "http://www.kinobaltyk.pl/"
+    "url": "http://www.kinobaltyk.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Radom",
     "name": "Helios Dream",
     "address": "ul. Poniatowskiego 5",
-    "url": "https://helios.pl/radom/kino-helios"
+    "url": "https://helios.pl/radom/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Radom",
     "name": "Multikino",
     "address": "ul. Bolesława Chrobrego 1",
-    "url": "https://www.multikino.pl/repertuar/radom/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/radom/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Ruda Śląska",
     "name": "Cinema City",
     "address": "ul. 1 Maja 310",
-    "url": "https://www.cinema-city.pl/kina/rudaslaska"
+    "url": "https://www.cinema-city.pl/kina/rudaslaska",
+    "driver": "cinema-city"
   },
   {
     "city": "Rumia",
     "name": "Multikino",
     "address": "ul. Sabata 1",
-    "url": "https://www.multikino.pl/repertuar/rumia/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/rumia/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Rybnik",
     "name": "Cinema City",
     "address": "ul. Raciborska 16",
-    "url": "https://www.cinema-city.pl/kina/rybnik"
+    "url": "https://www.cinema-city.pl/kina/rybnik",
+    "driver": "cinema-city"
   },
   {
     "city": "Rybnik",
     "name": "Multikino",
     "address": "ul. Bolesława Chrobrego 1",
-    "url": "https://www.multikino.pl/repertuar/rybnik/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/rybnik/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Rzeszów",
     "name": "Helios Galeria Rzeszów Dream",
     "address": "al. Piłsudskiego 44",
-    "url": "https://helios.pl/rzeszow/kino-helios-galeria"
+    "url": "https://helios.pl/rzeszow/kino-helios-galeria",
+    "driver": "helios"
   },
   {
     "city": "Rzeszów",
     "name": "Kino Zorza",
     "address": "ul. 3 Maja 28, 35-030 Rzeszów",
-    "url": "https://www.kinozorza.pl"
+    "url": "https://www.kinozorza.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Rzeszów",
     "name": "Multikino",
     "address": "Aleja Majora Wacława Kopisto 1",
-    "url": "https://www.multikino.pl/repertuar/rzeszow/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/rzeszow/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Siedlce",
     "name": "Helios",
     "address": "ul. Piłsudskiego 74",
-    "url": "https://helios.pl/siedlce/kino-helios"
+    "url": "https://helios.pl/siedlce/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Słupsk",
     "name": "Kino Rejs",
     "address": "al. 3 Maja 22, 76-200 Słupsk",
-    "url": "https://sok-slupsk.bilety24.pl"
+    "url": "https://sok-slupsk.bilety24.pl/",
+    "driver": "ticketing"
   },
   {
     "city": "Słupsk",
     "name": "Multikino",
     "address": "ul. Szczecińska 58",
-    "url": "https://www.multikino.pl/repertuar/slupsk/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/slupsk/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Sosnowiec",
     "name": "Cinema City",
     "address": "ul. Sienkiewicza 2",
-    "url": "https://www.cinema-city.pl/kina/sosnowiec"
+    "url": "https://www.cinema-city.pl/kina/sosnowiec",
+    "driver": "cinema-city"
   },
   {
     "city": "Sosnowiec",
     "name": "Helios Dream",
     "address": "ul. Modrzejowska 32b",
-    "url": "https://helios.pl/sosnowiec/kino-helios"
+    "url": "https://helios.pl/sosnowiec/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Stalowa Wola",
     "name": "Helios",
     "address": "ul. Chopina 42",
-    "url": "https://helios.pl/stalowa-wola/kino-helios"
+    "url": "https://helios.pl/stalowa-wola/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Starachowice",
     "name": "Helios",
     "address": "ul. Ks. Kardynała S. Wyszyńskiego 14",
-    "url": "https://helios.pl/starachowice/kino-helios"
+    "url": "https://helios.pl/starachowice/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Stargard",
     "name": "Kino SCK",
     "address": "ul. Marsz. J. Piłsudskiego 105",
-    "url": "https://kino.sck.stargard.pl/"
+    "url": "https://kino.sck.stargard.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Starogard Gdański",
     "name": "Cinema City",
     "address": "ul. Pomorska 7",
-    "url": "https://www.cinema-city.pl/kina/starogard"
+    "url": "https://www.cinema-city.pl/kina/starogard",
+    "driver": "cinema-city"
   },
   {
     "city": "Suwałki",
     "name": "Cinema Lumiere",
     "address": "ul. Dwernickiego 15",
-    "url": "https://suwalki.cinema-lumiere.pl/"
+    "url": "https://suwalki.cinema-lumiere.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Szczecin",
     "name": "Helios CHR Kupiec",
     "address": "ul. Bolesława Krzywoustego 9/10",
-    "url": "https://helios.pl/szczecin/kino-helios-chr-kupiec"
+    "url": "https://helios.pl/szczecin/kino-helios-chr-kupiec",
+    "driver": "helios"
   },
   {
     "city": "Szczecin",
     "name": "Helios Outlet Park IMAX",
     "address": "ul. A. Struga 42",
-    "url": "https://helios.pl/szczecin/helios-outlet-park"
+    "url": "https://helios.pl/szczecin/helios-outlet-park",
+    "driver": "helios"
   },
   {
     "city": "Szczecin",
     "name": "Kino Pionier 1907",
     "address": "al. Wojska Polskiego 2",
-    "url": "https://pionier1907.pl/repertuar/"
+    "url": "https://pionier1907.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Szczecin",
     "name": "Kino Zamek",
     "address": "ul. Korsarzy 34, 70-540 Szczecin",
-    "url": "https://bilety.zamek.szczecin.pl/MSI/mvc/pl"
+    "url": "https://bilety.zamek.szczecin.pl/MSI/mvc/pl",
+    "driver": "ticketing"
   },
   {
     "city": "Szczecin",
     "name": "Multikino",
     "address": "al. Wyzwolenia 18-20",
-    "url": "https://www.multikino.pl/repertuar/szczecin/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/szczecin/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Świdnica",
     "name": "Multikino",
     "address": "ul. Westerplatte 29",
-    "url": "https://www.multikino.pl/repertuar/swidnica/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/swidnica/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Tarnów",
     "name": "Kino Marzenie",
     "address": "ul. Staszica 4, 33-100 Tarnów",
-    "url": "https://www.kinomarzenie.pl/repertuar"
+    "url": "https://www.kinomarzenie.pl/repertuar",
+    "driver": "jsonld"
   },
   {
     "city": "Tarnów",
     "name": "Multikino",
     "address": "ul. Krakowska 149/154",
-    "url": "https://www.multikino.pl/repertuar/tarnow/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/tarnow/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Tczew",
     "name": "Helios",
     "address": "ul. Pomorska 1",
-    "url": "https://helios.pl/tczew/kino-helios"
+    "url": "https://helios.pl/tczew/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Tomaszów Mazowiecki",
     "name": "Helios",
     "address": "ul. Warszawska 1",
-    "url": "https://helios.pl/tomaszow-mazowiecki/kino-helios"
+    "url": "https://helios.pl/tomaszow-mazowiecki/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Toruń",
     "name": "Cinema City Czerwona Droga",
     "address": "ul. Czerwona Droga 1-6",
-    "url": "https://www.cinema-city.pl/kina/czerwonadroga"
+    "url": "https://www.cinema-city.pl/kina/czerwonadroga",
+    "driver": "cinema-city"
   },
   {
     "city": "Toruń",
     "name": "Cinema City Plaza",
     "address": "ul. Broniewskiego 90",
-    "url": "https://www.cinema-city.pl/kina/torunplaza"
+    "url": "https://www.cinema-city.pl/kina/torunplaza",
+    "driver": "cinema-city"
   },
   {
     "city": "Toruń",
     "name": "Kino Centrum CSW",
     "address": "ul. Wały gen. Sikorskiego 13",
-    "url": "https://csw.torun.pl/kino/#repertuar"
+    "url": "https://csw.torun.pl/kino/",
+    "driver": "jsonld"
   },
   {
     "city": "Tychy",
     "name": "Multikino Gemini Park",
     "address": "ul. Towarowa 2C",
-    "url": "https://www.multikino.pl/repertuar/tychy-gemini-park/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/tychy-gemini-park/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Wałbrzych",
     "name": "Cinema City",
     "address": "ul. 1 Maja 64",
-    "url": "https://www.cinema-city.pl/kina/walbrzych"
+    "url": "https://www.cinema-city.pl/kina/walbrzych",
+    "driver": "cinema-city"
   },
   {
     "city": "Wałbrzych",
     "name": "Kino Apollo",
     "address": "ul. Armii Krajowej 42",
-    "url": "https://www.kino-apollo.pl"
+    "url": "https://www.kino-apollo.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Ada Kino Studyjne",
     "address": "Ks. Juliana Chrościckiego 14",
-    "url": "https://dkwlochy.pl/kino-ada/repertuar"
+    "url": "https://dkwlochy.pl/kino-ada/repertuar",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Cinema City Arkadia",
     "address": "al. Jana Pawła II 82",
-    "url": "https://www.cinema-city.pl/kina/arkadia"
+    "url": "https://www.cinema-city.pl/kina/arkadia",
+    "driver": "cinema-city"
   },
   {
     "city": "Warszawa",
     "name": "Cinema City Bemowo",
     "address": "ul. Powstańców Śląskich 126a",
-    "url": "https://www.cinema-city.pl/kina/bemowo"
+    "url": "https://www.cinema-city.pl/kina/bemowo",
+    "driver": "cinema-city"
   },
   {
     "city": "Warszawa",
     "name": "Cinema City Białołęka Galeria Północna",
     "address": "ul. Światowida 17",
-    "url": "https://www.cinema-city.pl/kina/galeriapolnocna"
+    "url": "https://www.cinema-city.pl/kina/galeriapolnocna",
+    "driver": "cinema-city"
   },
   {
     "city": "Warszawa",
     "name": "Cinema City Mokotów",
     "address": "ul. Wołoska 12",
-    "url": "https://www.cinema-city.pl/kina/mokotow"
+    "url": "https://www.cinema-city.pl/kina/mokotow",
+    "driver": "cinema-city"
   },
   {
     "city": "Warszawa",
     "name": "Cinema City Promenada",
     "address": "ul. Ostrobramska 75c",
-    "url": "https://www.cinema-city.pl/kina/promenada"
+    "url": "https://www.cinema-city.pl/kina/promenada",
+    "driver": "cinema-city"
   },
   {
     "city": "Warszawa",
     "name": "Cinema City Sadyba",
     "address": "ul. Powsińska 31",
-    "url": "https://www.cinema-city.pl/kina/sadyba"
+    "url": "https://www.cinema-city.pl/kina/sadyba",
+    "driver": "cinema-city"
   },
   {
     "city": "Warszawa",
     "name": "Dom Sztuki",
     "address": "ul. Wiolinowa 14",
-    "url": "https://www.domsztuki.art.pl/"
+    "url": "https://www.domsztuki.art.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Helios Blue City Dream",
     "address": "Aleje Jerozolimskie 179",
-    "url": "https://helios.pl/warszawa/kino-helios-blue-city"
+    "url": "https://helios.pl/warszawa/kino-helios-blue-city",
+    "driver": "helios"
   },
   {
     "city": "Warszawa",
     "name": "Kino Alternatywy",
     "address": "ul. I. Gandhi 9",
-    "url": "https://alternatywy.art/repertuar/"
+    "url": "https://alternatywy.art/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Elektronik",
     "address": "ul. gen. Zajączka 7",
-    "url": "https://kinoelektronik.pl"
+    "url": "https://kinoelektronik.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Głębocka 66",
     "address": "ul. Głębocka 66",
-    "url": "https://bok.waw.pl/kino-glebocka-66"
+    "url": "https://bok.waw.pl/kino-glebocka-66",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Iluzjon",
     "address": "ul. Narbutta 50A",
-    "url": "https://www.iluzjon.fn.org.pl/"
+    "url": "https://www.iluzjon.fn.org.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Kultura",
     "address": "ul. Krakowskie Przedmieście 21/23",
-    "url": "https://www.kinokultura.pl"
+    "url": "https://www.kinokultura.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Luna",
     "address": "ul. Marszałkowska 28",
-    "url": "https://kinoluna.waw.pl/repertuar/"
+    "url": "https://kinoluna.waw.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Muranów",
     "address": "ul. gen. Andersa 5",
-    "url": "https://kinomuranow.pl/repertuar"
+    "url": "https://kinomuranow.pl/repertuar",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Wisła",
     "address": "pl. Wilsona 2",
-    "url": "https://www.novekino.pl/kina/wisla/repertuar.php#1"
+    "url": "https://www.novekino.pl/kina/wisla/repertuar.php",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino na boku",
     "address": "ul. Żegańska 1a",
-    "url": "https://bok.waw.pl/kino-na-boku"
+    "url": "https://bok.waw.pl/kino-na-boku",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kino Świt",
     "address": "ul. Wysockiego 11",
-    "url": "https://dkswit.com.pl/kino/"
+    "url": "https://dkswit.com.pl/kino/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kinokawiarnia Stacja Falenica",
     "address": "ul. Patriotów 44B",
-    "url": "https://stacjafalenica.pl/#repertuar"
+    "url": "https://stacjafalenica.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Kinoteka",
     "address": "pl. Defilad 1",
-    "url": "https://kinoteka.pl/repertuar/"
+    "url": "https://kinoteka.pl/repertuar/",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Multikino G City Reduta",
     "address": "Aleje Jerozolimskie 148",
-    "url": "https://www.multikino.pl/repertuar/warszawa-g-city-reduta/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/warszawa-g-city-reduta/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Warszawa",
     "name": "Multikino G City Targówek",
     "address": "ul. Głębocka 15",
-    "url": "https://www.multikino.pl/repertuar/warszawa-g-city-targowek/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/warszawa-g-city-targowek/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Warszawa",
     "name": "Multikino Młociny",
     "address": "ul. Zgrupowania AK \"Kampinos\" 15",
-    "url": "https://www.multikino.pl/repertuar/warszawa-mlociny/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/warszawa-mlociny/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Warszawa",
     "name": "Multikino Wola Park",
     "address": "ul. Górczewska 124",
-    "url": "https://www.multikino.pl/repertuar/warszawa-wola-park/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/warszawa-wola-park/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Warszawa",
     "name": "Multikino Złote Tarasy",
     "address": "ul. Złota 59",
-    "url": "https://www.multikino.pl/repertuar/warszawa-zlote-tarasy/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/warszawa-zlote-tarasy/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Warszawa",
     "name": "Nowe Kino Atlantic",
     "address": "ul. Chmielna 33",
-    "url": "https://www.novekino.pl/kina/atlantic/repertuar.php#1"
+    "url": "https://www.novekino.pl/kina/atlantic/repertuar.php",
+    "driver": "jsonld"
   },
   {
     "city": "Warszawa",
     "name": "Służewski Dom Kultury",
     "address": "ul. J. S. Bacha 15",
-    "url": "https://www.sdk.waw.pl/wydarzenia/rodzaj-wydarzenia/kino"
+    "url": "https://www.sdk.waw.pl/wydarzenia/rodzaj-wydarzenia/kino",
+    "driver": "jsonld"
   },
   {
     "city": "Włocławek",
     "name": "Multikino",
     "address": "ul. Pułaskiego 10-12",
-    "url": "https://www.multikino.pl/repertuar/wloclawek/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/wloclawek/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Włoszczowa",
     "name": "Kino Muza",
     "address": "ul. Wiśniowa 19, 29-100 Włoszczowa",
-    "url": "https://biletyna.pl/Wloszczowa#list"
+    "url": "https://biletyna.pl/Wloszczowa",
+    "driver": "aggregator"
   },
   {
     "city": "Wołomin",
     "name": "Helios",
     "address": "ul. Geodetów 2",
-    "url": "https://helios.pl/wolomin/kino-helios"
+    "url": "https://helios.pl/wolomin/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Wrocław",
     "name": "Cinema City Korona",
     "address": "ul. Krzywoustego 126 C",
-    "url": "https://www.cinema-city.pl/kina/korona"
+    "url": "https://www.cinema-city.pl/kina/korona",
+    "driver": "cinema-city"
   },
   {
     "city": "Wrocław",
     "name": "Cinema City Wroclavia",
     "address": "ul. Sucha 1",
-    "url": "https://www.cinema-city.pl/kina/wroclavia"
+    "url": "https://www.cinema-city.pl/kina/wroclavia",
+    "driver": "cinema-city"
   },
   {
     "city": "Wrocław",
     "name": "DCF",
     "address": "ul. Piłsudskiego 64a",
-    "url": "https://dcf.wroclaw.pl/"
+    "url": "https://dcf.wroclaw.pl/",
+    "driver": "jsonld"
   },
   {
     "city": "Wrocław",
     "name": "Helios Aleja Bielany",
     "address": "ul. Czekoladowa 7-9, Bielany Wrocławskie",
-    "url": "https://helios.pl/wroclaw/kino-helios-aleja-bielany"
+    "url": "https://helios.pl/wroclaw/kino-helios-aleja-bielany",
+    "driver": "helios"
   },
   {
     "city": "Wrocław",
     "name": "Helios Magnolia Dream",
     "address": "ul. Legnicka 58",
-    "url": "https://helios.pl/wroclaw/kino-helios-magnolia"
+    "url": "https://helios.pl/wroclaw/kino-helios-magnolia",
+    "driver": "helios"
   },
   {
     "city": "Wrocław",
     "name": "Kino Nowe Horyzonty",
     "address": "ul. Kazimierza Wielkiego 19a-21",
-    "url": "https://www.kinonh.pl/program.s#repertuar"
+    "url": "https://www.kinonh.pl/program.s",
+    "driver": "jsonld"
   },
   {
     "city": "Wrocław",
     "name": "Multikino Pasaż Grunwaldzki",
     "address": "pl. Grunwaldzki 22",
-    "url": "https://www.multikino.pl/repertuar/wroclaw-pasaz-grunwaldzki/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/wroclaw-pasaz-grunwaldzki/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Zabrze",
     "name": "Kino Roma",
     "address": "ul. Padlewskiego 4",
-    "url": "https://kinoroma.zabrze.pl/repertuar"
+    "url": "https://kinoroma.zabrze.pl/repertuar",
+    "driver": "jsonld"
   },
   {
     "city": "Zabrze",
     "name": "Multikino",
     "address": "ul. Gdańska 18",
-    "url": "https://www.multikino.pl/repertuar/zabrze/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/zabrze/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Zgorzelec",
     "name": "Multikino",
     "address": "ul. Armii Krajowej 52a",
-    "url": "https://www.multikino.pl/repertuar/zgorzelec/teraz-gramy"
+    "url": "https://www.multikino.pl/repertuar/zgorzelec/teraz-gramy",
+    "driver": "multikino"
   },
   {
     "city": "Zielona Góra",
     "name": "Cinema City",
     "address": "ul. Wrocławska 17",
-    "url": "https://www.cinema-city.pl/kina/zielonagora"
+    "url": "https://www.cinema-city.pl/kina/zielonagora",
+    "driver": "cinema-city"
   },
   {
     "city": "Żory",
     "name": "Helios",
     "address": "ul. Katowicka 10",
-    "url": "https://helios.pl/zory/kino-helios"
+    "url": "https://helios.pl/zory/kino-helios",
+    "driver": "helios"
   },
   {
     "city": "Żywiec",
     "name": "Kino Janosik",
     "address": "ul. Sobieskiego 1",
-    "url": "http://www.kinojanosik.pl/"
+    "url": "http://www.kinojanosik.pl/",
+    "driver": "jsonld"
   }
 ]

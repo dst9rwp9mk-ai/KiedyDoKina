@@ -73,11 +73,13 @@ export function settleSource(source, result, prev, now) {
   const old = restore(prev, source, now.slice(0, 10));
   const fresh = result.value;
   const info = { id: source.id, name: source.name };
-  if (fresh && allFilms(fresh).length) {
+  if (fresh) {
     const data = keepFailedCinemaShows(fresh, old, fresh.failedCinemaIds);
     const status = fresh.failedCinemaIds?.length
       ? 'partial'
-      : signature(data, now) === signature(old, now) ? 'same' : 'new';
+      : allFilms(data).length
+        ? signature(data, now) === signature(old, now) ? 'same' : 'new'
+        : 'empty';
     return { data, info: { ...info, status, failed: fresh.failedCinemaIds?.length || 0, at: now } };
   }
   return {

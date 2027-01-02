@@ -5,6 +5,7 @@ const BASE = 'https://gcf.org.pl';
 
 export const GCF_CINEMA = {
   id: 'gcf',
+  driver: 'gcf',
   chain: 'GCF',
   name: 'Gdyńskie Centrum Filmowe',
   city: 'Gdynia',
@@ -133,18 +134,31 @@ export async function scrapeGcf(log = console.log) {
   for (const it of [...current, ...announced]) if (!bySlug.has(it.slug)) bySlug.set(it.slug, it);
 
   const items = [...bySlug.values()];
+  const detailErrors = [];
   await pMap(
     items,
     async (it) => {
-      const d = parseDetail(await getText(`${BASE}/repertuar/${it.slug}`));
-      Object.assign(it, { detail: d });
+      try {
+        const d = parseDetail(await getText(`${BASE}/repertuar/${it.slug}`));
+        Object.assign(it, { detail: d });
+      } catch (error) {
+        detailErrors.push(error);
+        log(`  ! GCF /repertuar/${it.slug}: ${error.message}`);
+      }
     },
     5,
   );
 
   // Nazwy sal są tylko w widoku dziennym kalendarium.
   const dates = uniq(items.flatMap((it) => (it.detail?.screenings || []).map((x) => x.t.slice(0, 10)))).sort().slice(0, 45);
-  await pMap(dates, async (d) => parseList(await getText(`${BASE}/kino-studyjne/${d.replaceAll('-', '/')}`), halls), 5);
+  await pMap(dates, async (d) => {
+    try {
+      parseList(await getText(`${BASE}/kino-studyjne/${d.replaceAll('-', '/')}`), halls);
+    } catch (error) {
+      detailErrors.push(error);
+      log(`  ! GCF kalendarium ${d}: ${error.message}`);
+    }
+  }, 5);
 
   const films = [];
   const upcoming = [];
@@ -187,5 +201,24 @@ export async function scrapeGcf(log = console.log) {
     else if (film.premiereDate) upcoming.push(film);
   }
   log(`  GCF: ${films.length} tytułów, ${count} seansów, ${upcoming.length} zapowiedzi`);
-  return { cinemas: [GCF_CINEMA], films, upcoming };
+  const status = detailErrors.length ? 'error' : count ? 'ok' : 'empty';
+  return {
+    cinemas: [GCF_CINEMA],
+    films,
+    upcoming,
+    failedCinemaIds: status === 'error' ? ['gcf'] : [],
+    cinemaStatuses: [{
+      id: GCF_CINEMA.id,
+      city: GCF_CINEMA.city,
+      cinema: GCF_CINEMA.name,
+      url: GCF_CINEMA.url,
+      driver: 'gcf',
+      status,
+      screenings: count,
+      ...(detailErrors.length ? {
+        errorCategory: detailErrors[0].category || 'network',
+        errorMessage: `${detailErrors.length} części repertuaru nie udało się pobrać`,
+      } : {}),
+    }],
+  };
 }

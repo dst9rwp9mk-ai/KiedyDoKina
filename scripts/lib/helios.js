@@ -50,13 +50,22 @@ export async function scrapeHelios(records, log = console.log) {
   const films = new Map(); // heliosId -> film
   const events = new Map(); // eventId -> wydarzenie wielofilmowe
   const upcoming = new Map();
-  const failedCinemaIds = [];
+  const cinemaStatuses = [];
   const apiCinemas = (await getJson(`${API}/cinemas`)).data || [];
   const matches = records.flatMap((record) => {
     const apiCinema = matchHeliosCinema(record, apiCinemas);
     if (!apiCinema) {
-      failedCinemaIds.push(record.id);
-      log(`  ! ${record.name} (${record.city}): nie znaleziono kina w API Heliosa`);
+      cinemaStatuses.push({
+        id: record.id,
+        city: record.city,
+        cinema: record.name,
+        url: record.url,
+        driver: 'helios',
+        status: 'unsupported',
+        screenings: 0,
+        errorCategory: 'mapping',
+        errorMessage: 'nie znaleziono kina w API Heliosa',
+      });
       return [];
     }
     return [{ record, apiCinema }];
@@ -83,12 +92,12 @@ export async function scrapeHelios(records, log = console.log) {
   });
 
   await pMap(matches, async ({ record: cinema, apiCinema: ci }) => {
+    let count = 0;
     try {
       const rep = await getJson(`${API}/cinemas/${ci.id}/screenings`);
       const cinemaUrl = cinema.url;
       const data = rep.data;
       if (!data?.screenings) throw new Error('API nie zwróciło repertuaru');
-      let count = 0;
       const getFilm = (m) => {
         if (!films.has(m.id)) films.set(m.id, { ...baseFilm(m), cinemaUrls: {} });
         const f = films.get(m.id);
@@ -154,11 +163,43 @@ export async function scrapeHelios(records, log = console.log) {
           }
         }
       }
-      log(`  ${cinema.name} (${cinema.city}): ${count} seansów`);
+      cinemaStatuses.push({
+        id: cinema.id,
+        city: cinema.city,
+        cinema: cinema.name,
+        url: cinema.url,
+        driver: 'helios',
+        status: count ? 'ok' : 'empty',
+        screenings: count,
+      });
     } catch (error) {
-      failedCinemaIds.push(cinema.id);
-      log(`  ! ${cinema.name} (${cinema.city}): ${error.message}`);
+      const category = error.category || 'network';
+      cinemaStatuses.push({
+        id: cinema.id,
+        city: cinema.city,
+        cinema: cinema.name,
+        url: cinema.url,
+        driver: 'helios',
+        status: category === 'blocked_403' || category === 'rate_limit_429' ? 'blocked' : 'error',
+        screenings: 0,
+        errorCategory: category,
+        errorMessage: error.message,
+      });
     }
   }, 4);
-  return { cinemas, films: [...films.values()], events: [...events.values()], upcoming: [...upcoming.values()], failedCinemaIds };
+  for (const entry of cinemaStatuses) {
+    if (entry.status === 'ok') log(`  ${entry.cinema} (${entry.city}): ${entry.screenings} seansów`);
+    else log(`  ! ${entry.cinema} (${entry.city}): ${entry.status} — ${entry.errorMessage || 'brak seansów'}`);
+  }
+  const failedCinemaIds = cinemaStatuses
+    .filter((entry) => ['blocked', 'error', 'unsupported'].includes(entry.status))
+    .map((entry) => entry.id);
+  return {
+    cinemas,
+    films: [...films.values()],
+    events: [...events.values()],
+    upcoming: [...upcoming.values()],
+    failedCinemaIds,
+    cinemaStatuses,
+  };
 }

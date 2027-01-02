@@ -199,9 +199,11 @@ details[open]::details-content { opacity: 1; }
 .minis { display: none; flex: 0 1 218px; min-width: 0; max-width: 218px; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .minis::-webkit-scrollbar { display: none; }
 .is-stuck .minis { display: flex; }
-.mini { flex: none; width: max-content; min-width: 50px; max-width: 128px; height: 46px; padding-inline: 6px; border-radius: 12px; background: var(--card); display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.625rem; font-weight: 600; line-height: 1.05; }
-.mini span { min-width: 0; max-width: 100%; display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
-.mini svg { width: 20px; height: 20px; }
+.mini { flex: none; width: max-content; min-width: 50px; max-width: 128px; height: 46px; padding-inline: 6px; border-radius: 12px; background: var(--card); display: grid; grid-template-rows: 24px minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; font-size: 0.625rem; font-weight: 600; line-height: 1.05; }
+.mini__icon { position: relative; width: 24px; height: 24px; display: grid; place-items: center; overflow: visible; }
+.mini__icon svg { width: 20px; height: 20px; }
+.mini__count { position: absolute; top: -3px; right: -9px; z-index: 1; min-width: 14px; height: 14px; padding: 0 3px; border: 1px solid var(--bg); border-radius: 999px; background: var(--blue); color: var(--on); font-size: 0.5625rem; font-weight: 700; line-height: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.mini__name { min-width: 0; max-width: 100%; display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
 .mini .cinema-logo { width: 22px; height: 22px; padding: 1px; border-radius: 5px; }
 
 /* jeden rząd, przewijany palcem aż do krawędzi ekranu */

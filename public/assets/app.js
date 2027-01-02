@@ -76,6 +76,7 @@ const LAYOUTS = [
 ];
 const shortCinema = (id) => (id === 'gcf' ? 'GCF Gdynia' : CIN[id].name);
 const showCount = (n) => `${nf.format(n)} ${plural(n, 'seans', 'seanse', 'seansów')}`;
+const cinemaNameOrder = new Intl.Collator('pl', { sensitivity: 'base' });
 const screeningSummary = (shows) => {
   const cinemas = new Set(shows.map((show) => show.c)).size;
   return `${showCount(shows.length)} · ${nf.format(cinemas)} ${plural(cinemas, 'kino', 'kina', 'kin')}`;
@@ -425,14 +426,34 @@ function cinemaIcon(id) {
   const logo = cinemaLogoSrc(cinema);
   return logo ? (shown('cinemaLogos') ? `<img class="cinema-logo" src="${logo}" alt="">` : '') : ALL_CINEMAS_ICON;
 }
-/** Małe kafelki kin w przyklejonym pasku. */
-function miniCinemasHtml() {
-  const mini = (id, name, label, on) => `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${cinemaIcon(id)}<span>${esc(name)}</span></button>`;
-  if (!S.city) return '';
-  const allLabel = `Wszystkie kina w mieście ${S.city}`;
-  return mini('all', 'Kina', allLabel, S.allCinemas) + cityCinemas()
+function cinemaShowCounts(day) {
+  const counts = new Map();
+  let total = 0;
+  for (const { shows } of visible(day, true)) {
+    for (const show of shows) {
+      counts.set(show.c, (counts.get(show.c) || 0) + 1);
+      total++;
+    }
+  }
+  return { counts, total };
+}
+function orderedCityCinemas(counts) {
+  return cityCinemas()
     .filter((cinema) => S.availableCinemas.has(cinema.id))
-    .map((cinema) => mini(cinema.id, cinema.name, cinema.name, !S.allCinemas && S.cinemas.has(cinema.id)))
+    .sort((a, b) => Number((counts.get(b.id) || 0) > 0) - Number((counts.get(a.id) || 0) > 0) ||
+      cinemaNameOrder.compare(a.name, b.name));
+}
+/** Małe kafelki kin w przyklejonym pasku. */
+function miniCinemasHtml(day) {
+  if (!S.city) return '';
+  const { counts, total } = cinemaShowCounts(day);
+  const mini = (id, name, label, on, count) => {
+    const description = `${label}, ${showCount(count)}`;
+    return `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(description)}" title="${esc(description)}"><span class="mini__icon">${cinemaIcon(id)}<b class="mini__count" aria-hidden="true">${nf.format(count)}</b></span><span class="mini__name">${esc(name)}</span></button>`;
+  };
+  const allLabel = `Wszystkie kina w mieście ${S.city}`;
+  return mini('all', 'Kina', allLabel, S.allCinemas, total) + orderedCityCinemas(counts)
+    .map((cinema) => mini(cinema.id, cinema.name, cinema.name, !S.allCinemas && S.cinemas.has(cinema.id), counts.get(cinema.id) || 0))
     .join('');
 }
 /** Gdy duże kafelki kin odjadą nad krawędź, przyklejony pasek pokazuje małe. */
@@ -450,18 +471,11 @@ function toResults() {
 }
 function cinemaTilesHtml(day) {
   if (!S.city) return '';
-  const counts = {};
-  let total = 0;
-  for (const { shows: list } of visible(day, true))
-    for (const s of list) {
-      counts[s.c] = (counts[s.c] || 0) + 1;
-      total++;
-    }
+  const { counts, total } = cinemaShowCounts(day);
   const tile = (id, label, n, on) =>
     `<button class="cinema" data-cinema="${id}" aria-pressed="${on}"><span>${cinemaIcon(id)}${esc(label)}</span><b>${n}<small>${plural(n, 'seans', 'seanse', 'seansów')}</small></b></button>`;
-  return tile('all', 'Wszystkie kina', total, S.allCinemas) + cityCinemas()
-    .filter((cinema) => S.availableCinemas.has(cinema.id))
-    .map((cinema) => tile(cinema.id, shortCinema(cinema.id), counts[cinema.id] || 0, !S.allCinemas && S.cinemas.has(cinema.id)))
+  return tile('all', 'Wszystkie kina', total, S.allCinemas) + orderedCityCinemas(counts)
+    .map((cinema) => tile(cinema.id, shortCinema(cinema.id), counts.get(cinema.id) || 0, !S.allCinemas && S.cinemas.has(cinema.id)))
     .join('');
 }
 function renderCinemaSettings() {
@@ -534,7 +548,7 @@ function renderResults() {
   const n = filterCount();
   setHtml($('#cinemas'), cinemaTilesHtml(day));
   $('#cinemas').classList.toggle('cinemas--scroll', S.city && cityCinemas().filter((cinema) => S.availableCinemas.has(cinema.id)).length + 1 > 3);
-  setHtml($('#minis'), miniCinemasHtml());
+  setHtml($('#minis'), miniCinemasHtml(day));
   $('#sort-label').textContent = SORT_LABEL[S.sort];
   const layout = LAYOUTS.find(([key]) => key === S.layout) || LAYOUTS[0];
   $('#layout-label').textContent = layout[1];

@@ -7,6 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "scrape": "node scripts/scrape.mjs",
+    "scrape:diagnose": "node scripts/scrape.mjs --diagnostics-only",
     "start": "node scripts/serve.mjs",
     "schedule:install": "node scripts/schedule.mjs install",
     "schedule:uninstall": "node scripts/schedule.mjs uninstall",
