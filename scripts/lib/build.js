@@ -1,8 +1,5 @@
 // Scalanie źródeł w gotowy repertuar (używane przez `scripts/scrape.mjs`).
 import { norm, slugify, surnames, uniq, nowWarsaw } from './util.js';
-import { enrichWithFilmweb } from './filmweb.js';
-import { enrichWithMetacritic } from './metacritic.js';
-import { enrichWithRottenTomatoes } from './rottentomatoes.js';
 
 const GENRE_ALIASES = { 'sci-fi': 'science fiction', 'animacja': 'animowany', 'familiny': 'familijny', 'dokument': 'dokumentalny', 'film-noir': 'noir', 'muzyczny': 'musical', 'kryminalny': 'kryminał', 'komedia rom.': 'komedia romantyczna', 'biografia': 'biograficzny' };
 const normGenres = (list) => uniq((list || []).map((g) => g.trim().toLowerCase()).map((g) => GENRE_ALIASES[g] || g)).filter((g) => g && g !== 'różne');
@@ -43,7 +40,7 @@ function unify(h, g) {
 
   const films = [];
   const byKey = new Map();
-  const find = (title, directors) => (byKey.get(norm(title)) || []).find((f) => dirsCompatible(f.directors, directors));
+  const find = (title, directors, isEvent = false) => (byKey.get(norm(title)) || []).find((f) => !!f.isEvent === isEvent && dirsCompatible(f.directors, directors));
   const register = (f) => {
     films.push(f);
     const k = norm(f.title);
@@ -53,28 +50,47 @@ function unify(h, g) {
   const cinemaName = Object.fromEntries([...h.cinemas, ...g.cinemas].map((c) => [c.id, c.name]));
 
   for (const m of [...baseFilms, ...h.events]) {
-    register({
-      title: m.title,
-      originalTitle: m.originalTitle && norm(m.originalTitle) !== norm(m.title) ? m.originalTitle : null,
-      year: m.year || null,
-      duration: m.duration || null,
-      age: m.age ?? null,
-      genres: normGenres(m.genres),
-      directors: m.directors || [],
-      cast: m.cast || [],
-      country: m.country || null,
-      description: cleanDescription(m.description),
-      summary: cleanDescription(m.summary),
-      poster: m.poster || null,
-      backdrop: m.backdrop || null,
-      trailer: m.trailer || null,
-      premiereDate: m.premiereDate || null,
-      isEvent: !!m.isEvent,
-      parts: m.parts || null,
-      polish: (m.flags || []).includes('Film polski'),
-      links: Object.entries(m.cinemaUrls || {}).map(([c, url]) => ({ label: cinemaName[c], url, c })),
-      screenings: [...m.screenings],
-    });
+    const isEvent = !!m.isEvent;
+    let f = find(m.title, m.directors, isEvent);
+    if (!f) {
+      f = register({
+        title: m.title,
+        originalTitle: m.originalTitle && norm(m.originalTitle) !== norm(m.title) ? m.originalTitle : null,
+        year: m.year || null,
+        duration: m.duration || null,
+        age: m.age ?? null,
+        genres: normGenres(m.genres),
+        directors: m.directors || [],
+        cast: m.cast || [],
+        country: m.country || null,
+        description: cleanDescription(m.description),
+        summary: cleanDescription(m.summary),
+        trailer: m.trailer || null,
+        premiereDate: m.premiereDate || null,
+        isEvent,
+        parts: m.parts || null,
+        polish: (m.flags || []).includes('Film polski'),
+        links: [],
+        screenings: [],
+      });
+    }
+    f.originalTitle ||= m.originalTitle && norm(m.originalTitle) !== norm(m.title) ? m.originalTitle : null;
+    f.year ||= m.year;
+    f.duration ||= m.duration;
+    f.age ??= m.age;
+    if (!f.genres.length) f.genres = normGenres(m.genres);
+    if (!f.directors.length) f.directors = m.directors || [];
+    if (!f.cast.length) f.cast = m.cast || [];
+    f.country ||= m.country;
+    f.description ||= cleanDescription(m.description);
+    f.summary ||= cleanDescription(m.summary);
+    f.trailer ||= m.trailer;
+    f.premiereDate ||= m.premiereDate;
+    f.polish ||= (m.flags || []).includes('Film polski');
+    for (const [cinema, url] of Object.entries(m.cinemaUrls || {})) {
+      if (!f.links.some((link) => link.c === cinema)) f.links.push({ label: cinemaName[cinema], url, c: cinema });
+    }
+    f.screenings.push(...m.screenings);
   }
 
   for (const m of g.films) {
@@ -83,7 +99,7 @@ function unify(h, g) {
       f = register({
         title: m.title, originalTitle: null, year: m.year, duration: m.duration, age: m.age, genres: normGenres(m.genres),
         directors: m.directors, cast: m.cast, country: m.country, description: cleanDescription(m.description), summary: null,
-        poster: m.posterLarge || m.poster, backdrop: null, trailer: m.trailer, premiereDate: m.premiereDate,
+        trailer: m.trailer, premiereDate: m.premiereDate,
         isEvent: false, parts: null, polish: /^polska$/i.test(m.country || ''), links: [], screenings: [],
       });
     } else {
@@ -96,7 +112,6 @@ function unify(h, g) {
       f.country ||= m.country;
       // opisy GCF bywają pełniejsze, ale zaczynają się od opisu cyklu – bierzemy je tylko, gdy nie ma innego
       f.description ||= cleanDescription(m.description);
-      f.poster ||= m.posterLarge || m.poster;
       f.trailer ||= m.trailer;
       f.premiereDate ||= m.premiereDate;
     }
@@ -117,7 +132,7 @@ function unify(h, g) {
         year: m.year || null, duration: m.duration || null, age: m.age ?? null, genres: normGenres(m.genres),
         directors: m.directors || [], cast: m.cast || [], country: m.country || null,
         description: cleanDescription(m.description || m.summary), summary: cleanDescription(m.summary),
-        poster: m.posterLarge || m.poster || null, backdrop: m.backdrop || null, trailer: m.trailer || null,
+        trailer: m.trailer || null,
         premiereDate: m.premiereDate, where: [], links: [],
       };
       upKey.set(k, u);
@@ -128,7 +143,6 @@ function unify(h, g) {
       if (!u.genres.length) u.genres = normGenres(m.genres);
       u.description ||= cleanDescription(m.description || m.summary);
       u.trailer ||= m.trailer;
-      u.poster ||= m.posterLarge || m.poster;
       if (m.premiereDate < u.premiereDate) u.premiereDate = m.premiereDate;
     }
     if (m.src === 'helios') {
@@ -146,22 +160,6 @@ function unify(h, g) {
 }
 
 function finalizeFilm(f, today, history) {
-  const fm = f.fwMeta;
-  if (fm) {
-    if (fm.plot) f.plot = fm.plot; // krótki, neutralny opis fabuły (opisy kin bywają reklamowe)
-    f.originalTitle ||= fm.originalTitle && norm(fm.originalTitle) !== norm(f.title) ? fm.originalTitle : null;
-    f.year ||= fm.year;
-    f.duration ||= fm.duration;
-    if (!f.directors.length) f.directors = fm.directors;
-    if (!f.cast.length) f.cast = fm.cast;
-    if (!f.genres.length) f.genres = normGenres(fm.genres);
-    f.country ||= fm.countries.join(', ') || null;
-    f.description ||= cleanDescription(fm.plot);
-    f.summary ||= cleanDescription(fm.plot);
-    f.poster ||= fm.poster;
-    f.backdrop ||= fm.backdrop;
-  }
-  delete f.fwMeta;
   f.cast = (f.cast || []).slice(0, 8);
 
   if (f.screenings) {
@@ -202,10 +200,9 @@ function finalizeFilm(f, today, history) {
 
 /**
  * Składa repertuar z pobranych źródeł: scalanie filmów, identyfikatory, zapowiedzi,
- * oceny Filmwebu, Metacritic i Rotten Tomatoes, „grane od / do kiedy”.
- * Zwraca gotowy obiekt strony wraz z odświeżonymi pamięciami (Filmweb, Metacritic, historia).
+ * historię „grane od / do kiedy”. Oceny i plakaty są celowo pomijane.
  */
-export async function buildRepertoire({ helios: h, gcf: g, filmwebCache = {}, metacriticCache = {}, rottenTomatoesCache = {}, history = {}, today, log = () => {} }) {
+export async function buildRepertoire({ helios: h, gcf: g, history = {}, today }) {
   const { films, upcoming } = unify(h, g);
 
   // identyfikatory
@@ -235,18 +232,7 @@ export async function buildRepertoire({ helios: h, gcf: g, filmwebCache = {}, me
     }
   }
 
-  // Filmweb
   const standalone = freshUpcoming.filter((u) => !u.filmId);
-  const rated = [...films.filter((f) => !f.isEvent), ...standalone];
-  let fwStats = { matched: 0, total: 0 };
-  try {
-    fwStats = await enrichWithFilmweb(rated, filmwebCache, today, log);
-  } catch (err) {
-    console.warn(`  ! Filmweb niedostępny: ${err.message}`);
-  }
-  // po Filmwebie, bo stamtąd pochodzi tytuł międzynarodowy
-  const mcStats = await enrichWithMetacritic(rated, metacriticCache, today, log);
-  const rottenTomatoesStats = await enrichWithRottenTomatoes(rated, rottenTomatoesCache, today, log);
 
   for (const f of films) finalizeFilm(f, today, history);
   for (const u of standalone) finalizeFilm(u, today, history);
@@ -265,7 +251,7 @@ export async function buildRepertoire({ helios: h, gcf: g, filmwebCache = {}, me
     .map((u) => {
       if (!u.filmId) return u;
       const f = filmById.get(u.filmId);
-      return { id: u.id, filmId: u.filmId, title: f.title, premiereDate: u.premiereDate, where: uniq([...u.where, ...f.screenings.map((s) => s.c)]), poster: f.poster, genres: f.genres, directors: f.directors, fw: f.fw || null, links: u.links };
+      return { id: u.id, filmId: u.filmId, title: f.title, premiereDate: u.premiereDate, where: uniq([...u.where, ...f.screenings.map((s) => s.c)]), genres: f.genres, directors: f.directors, links: u.links };
     })
     .sort((a, b) => (a.premiereDate < b.premiereDate ? -1 : a.premiereDate > b.premiereDate ? 1 : a.title.localeCompare(b.title, 'pl')));
 
@@ -276,14 +262,14 @@ export async function buildRepertoire({ helios: h, gcf: g, filmwebCache = {}, me
       films: films.length,
       screenings,
       upcoming: upcomingOut.length,
-      filmweb: fwStats,
-      metacritic: mcStats,
-      rottenTomatoes: rottenTomatoesStats,
+      filmweb: { matched: 0, total: 0 },
+      metacritic: { matched: 0, total: 0 },
+      rottenTomatoes: { matched: 0, total: 0 },
       perCinema: Object.fromEntries([...h.cinemas, ...g.cinemas].map((c) => [c.id, films.reduce((n, f) => n + f.screenings.filter((s) => s.c === c.id).length, 0)])),
     },
     cinemas: [...h.cinemas, ...g.cinemas],
     films: films.sort((a, b) => b.screenings.length - a.screenings.length),
     upcoming: upcomingOut,
   };
-  return { out, filmwebCache, metacriticCache, rottenTomatoesCache, history };
+  return { out, history };
 }

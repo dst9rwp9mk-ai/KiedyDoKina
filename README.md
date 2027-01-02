@@ -1,8 +1,6 @@
-# Trójkino
+# Kiedy do kina?
 
-Co grają w kinach Trójmiasta — w jednym miejscu. Agregat repertuaru **Heliosa Gdynia**
-(Centrum Riviera) i **Gdyńskiego Centrum Filmowego** z ocenami z **Filmwebu**, **Metacritic**
-i **Rotten Tomatoes**.
+Repertuary kin z całej Polski w jednym miejscu. Katalog obejmuje 207 kin w 92 miastach.
 
 <img src="docs/screenshot-dark.png" alt="Trójkino – tryb ciemny" width="375">
 
@@ -15,7 +13,7 @@ i **Rotten Tomatoes**.
 
 ## Co potrafi
 
-- **Repertuar** — na górze kafelki wyboru kina (wszystkie, Helios Gdynia, GCF), pod nimi dni w jednym
+- **Repertuar** — na górze kafelki wyboru kina (wszystkie lub wybrane kino), pod nimi dni w jednym
   przewijanym rzędzie i filmy z godzinami; seanse zapisane w Biletach są wyróżnione kolorem, a pozostałe
   kafelki w układzie plakatów mają neutralne wypełnienie i biletową perforację. Logotypy kin
   można włączyć w Ustawieniach; logotyp Heliosa dopasowuje się do jasnego lub ciemnego motywu i jest widoczny
@@ -24,15 +22,11 @@ i **Rotten Tomatoes**.
   reżyserze i obsadzie, sortowanie oraz układ listy albo plakatów.
 - **Filtry** — panel z dolnego menu: pora dnia, wersja językowa, format (2D/3D/IMAX/Dream/Atmos),
   minimalna ocena, rodzaj, ulubione, gatunek.
-- **Premiery** — lista albo kalendarz miesięczny z plakatami, logotypami kin przy ich nazwach i liczbą osób, które chcą zobaczyć film.
-- **Karta filmu** — oceny Filmweb, Metacritic i Rotten Tomatoes z odnośnikami oraz logotypami Filmwebu i Metacritic;
-  skrócony wariant (użytkownicy/widzowie albo krytycy) wybiera się w Ustawieniach, a sekcja „Oceny” pokazuje
-  oba wyniki. Rotten Tomatoes pokazuje
-  odpowiedni Tomatometer lub Popcornmeter z oryginalną ikoną; szczegóły seansów pokazują format, wersję
+- **Premiery** — lista albo kalendarz miesięczny z logotypami kin przy ich nazwach i liczbą osób, które chcą zobaczyć film.
+- **Karta filmu** — szczegóły seansów pokazują format, wersję
   językową i nazwę sali, gdy jest dostępna (Helios udostępnia typ sali bez numeru), a lista seansów
   i wybór godziny do kalendarza respektują wybrane kino;
-  opis, zwiastun, polska premiera kinowa z Filmwebu
-  (oraz osobno informacyjna premiera światowa), liczba dni i tygodni wyświetlania oraz pełna data ostatnich seansów.
+  opis, zwiastun, daty premier udostępnione przez kino, liczba dni i tygodni wyświetlania oraz pełna data ostatnich seansów.
 - **Dodaj do kalendarza** — wybór dnia, godziny i kina, zapis seansu w Biletach oraz plik `.ics` z tytułem,
   adresem kina i czasem trwania, który można otworzyć w Kalendarzu na iPhonie.
 - **Dodaj do Biletów** — zapisuje wybrany seans w aplikacji bez tworzenia wydarzenia w kalendarzu.
@@ -73,8 +67,7 @@ Skrót na iPhonie: otwórz adres strony w Safari, stuknij Udostępnij, potem „
 
 Strona prosi serwer o świeży repertuar przy każdym otwarciu i po powrocie do niej; w Ustawieniach jest też
 przycisk „Odśwież dane z kin”. Poprzedni repertuar zostaje na ekranie, aż nowy będzie gotowy (zwykle około pół minuty).
-Serwer pobiera dane najwyżej raz na 5 minut, a oceny i daty premier Filmwebu oraz oceny Metacritic i Rotten Tomatoes
-raz dziennie.
+Serwer pobiera dane najwyżej raz na 5 minut. Obecnie skrypt nie pobiera ocen z serwisów zewnętrznych ani plakatów.
 
 Dane można też pobierać bez otwierania strony:
 
@@ -86,29 +79,27 @@ npm run schedule:uninstall
 ```
 
 Harmonogram korzysta z `launchd`, czyli działa na **macOS**. Na Linuksie wystarczy wpis w cronie
-uruchamiający `npm run scrape`. Pomniejszanie plakatów używa `sips` (macOS); na innych systemach
-obrazy zostają w oryginalnym rozmiarze.
+uruchamiający `npm run scrape`.
 
 Jeśli pobranie danych kina się nie uda albo kino zwróci pusty repertuar, skrypt **zostawia jego poprzednie seanse**
 i wykonuje dalsze etapy. W Ustawieniach widać datę danych i status pobierania. Na GitHub Actions, gdzie nie ma
-lokalnych danych, poprzedni repertuar i plakaty pochodzą z opublikowanej strony (`https://<właściciel>.github.io/<repo>/`,
+lokalnych danych, poprzedni repertuar pochodzi z opublikowanej strony (`https://<właściciel>.github.io/<repo>/`,
 inny adres: zmienna `SITE_URL`). Skrypt kończy się błędem tylko wtedy, gdy poprzednich danych nie da się odczytać lub nie ma ich wcale.
 
 ## Skąd są dane
 
 | Źródło  | Jak                                                                  | Plik                      |
 |---------|----------------------------------------------------------------------|---------------------------|
-| Helios  | API `api.helios.pl/api/v1` — to samo, z którego korzysta helios.pl   | `scripts/lib/helios.js` |
-| GCF     | parsowanie stron `gcf.org.pl/kino-studyjne` (lista, strony filmów, dni) | `scripts/lib/gcf.js` |
-| Filmweb | `filmweb.pl/api/v1` — wyszukanie i oceny; strona filmu — daty premier | `scripts/lib/filmweb.js` |
-| Metacritic | `backend.metacritic.com` — tytuł międzynarodowy i rok, potem oceny | `scripts/lib/metacritic.js` |
-| Rotten Tomatoes | wyszukiwanie i publiczna karta filmu — Tomatometer i Popcornmeter | `scripts/lib/rottentomatoes.js` |
+| Katalog kin | 207 wpisów z miastami, adresami i linkami do repertuarów | `scripts/cinemas.json` |
+| Helios | API `api.helios.pl/api/v1`, dopasowanie placówek według miasta i adresu | `scripts/lib/helios.js` |
+| GCF | parsowanie stron repertuaru Gdyńskiego Centrum Filmowego | `scripts/lib/gcf.js` |
+| Pozostałe kina | repertuar z danych strukturalnych udostępnionych na stronie kina | `scripts/lib/catalog-scraper.js` |
 
 Scalanie (`scripts/lib/build.js`): ten sam film z różnych kin łączony jest po tytule i reżyserze,
 ukraińskie wersje Heliosa trafiają pod film główny, a dopiski GCF w tytule („| NAPISY”, „| BALET W KINIE”)
-stają się wersją językową albo etykietą cyklu. Dopasowania i oceny serwisów są zapamiętywane w
-`data/filmweb-cache.json`, `data/metacritic-cache.json` i `data/rottentomatoes-cache.json`;
-`data/history.json` pamięta, od kiedy tytuł jest na afiszu.
+stają się wersją językową albo etykietą cyklu. `data/history.json` pamięta, od kiedy tytuł jest na afiszu.
+Strony kin różnią się formatem; dla pozostałych źródeł scraper odczytuje dane strukturalne. Jeśli dana strona
+ich nie publikuje albo jest niedostępna, jej poprzednie seanse zostają zachowane.
 
 Dwie rzeczy, o których warto wiedzieć:
 
@@ -124,16 +115,16 @@ Dwie rzeczy, o których warto wiedzieć:
 public/            strona (index.html, assets/*.js, assets/styles.css)
 public/data/       wygenerowane dane i obrazy (poza repozytorium)
 scripts/scrape.mjs zbieranie i zapisywanie danych (CLI)
-scripts/lib/       źródła danych, scalanie, plakaty, odświeżanie i pliki kalendarza
+scripts/lib/       źródła danych, scalanie, odświeżanie i pliki kalendarza
 scripts/serve.mjs  serwer strony
 scripts/schedule.mjs  codzienne odświeżanie (launchd)
+scripts/cinemas.json  lista kin, adresów i stron repertuaru
 ```
 
 ## Zastrzeżenia
 
-Projekt hobbystyczny, do użytku prywatnego. Nie jest powiązany z Heliosem, Gdyńskim Centrum Filmowym,
-Filmwebem, Metacritic ani Rotten Tomatoes. Korzysta z nieoficjalnych, nieudokumentowanych interfejsów tych serwisów, które mogą się
-zmienić albo przestać działać. Repertuar, opisy, plakaty i oceny należą do ich właścicieli — dlatego
-nie ma ich w repozytorium. Serwer pobiera repertuar najwyżej raz na 5 minut; nie zwiększaj tej częstotliwości.
+Projekt hobbystyczny, do użytku prywatnego. Nie jest powiązany z żadnym kinem ani serwisem repertuarowym.
+Formaty ich stron i interfejsy mogą się zmienić albo przestać działać. Repertuar i opisy należą do ich właścicieli.
+Serwer pobiera repertuar najwyżej raz na 5 minut; nie zwiększaj tej częstotliwości.
 
 Kod na licencji [MIT](LICENSE).

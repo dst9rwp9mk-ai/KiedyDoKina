@@ -1,11 +1,12 @@
 // Poprzedni repertuar: gdy kino nie odda nowych danych, zostają jego seanse z ostatniego udanego pobrania.
 import fs from 'node:fs/promises';
-import { HELIOS_CINEMAS } from './helios.js';
+import { HELIOS_RECORDS, WEB_RECORDS } from './catalog.js';
 import { GCF_CINEMA } from './gcf.js';
-import { getJson } from './util.js';
+import { getJson, norm } from './util.js';
 
-export const HELIOS = { id: 'helios', name: 'Helios', cinemaIds: HELIOS_CINEMAS.map((c) => c.id) };
+export const HELIOS = { id: 'helios', name: 'Helios', cinemaIds: HELIOS_RECORDS.map((c) => c.id) };
 export const GCF = { id: 'gcf', name: 'GCF', cinemaIds: [GCF_CINEMA.id] };
+export const WEB = { id: 'web', name: 'Pozostałe kina', cinemaIds: WEB_RECORDS.map((c) => c.id) };
 
 /** Adres opublikowanej strony: SITE_URL albo GitHub Pages repozytorium, w którym działa akcja. */
 function siteUrl() {
@@ -25,10 +26,6 @@ export async function readPrevious(file) {
   const site = siteUrl();
   if (!site) return null;
   const data = await getJson(`${site}data/repertoire.json?t=${Date.now()}`, { allow404: true });
-  // plakaty też są tylko na stronie, więc trzeba je będzie pobrać stamtąd
-  for (const item of data ? [...data.films, ...data.upcoming] : []) {
-    for (const kind of ['poster', 'backdrop']) if (item[kind]) item[kind] = new URL(item[kind], site).href;
-  }
   return data;
 }
 
@@ -53,6 +50,20 @@ function restore(prev, { cinemaIds }, today) {
 const allFilms = (data) => [...data.films, ...(data.events || [])];
 const signature = (data, now) => [...new Set(allFilms(data).flatMap((f) => f.screenings).filter((s) => s.t >= now).map((s) => `${s.c}|${s.t}|${s.url}`))].sort().join('\n');
 
+function keepFailedCinemaShows(fresh, old, failedIds) {
+  if (!failedIds?.length) return fresh;
+  const failed = new Set(failedIds);
+  const result = { ...fresh, films: [...fresh.films], events: [...(fresh.events || [])] };
+  for (const previous of allFilms(old)) {
+    const screenings = previous.screenings.filter((screening) => failed.has(screening.c));
+    if (!screenings.length) continue;
+    const current = allFilms(result).find((film) => norm(film.title) === norm(previous.title));
+    if (current) current.screenings.push(...screenings);
+    else result.films.push({ ...previous, screenings });
+  }
+  return result;
+}
+
 /**
  * Wybiera dane źródła: świeże, a po błędzie lub pustej odpowiedzi poprzednie.
  * `result` to wynik z Promise.allSettled. `info` trafia do stopki strony, `status`:
@@ -63,7 +74,11 @@ export function settleSource(source, result, prev, now) {
   const fresh = result.value;
   const info = { id: source.id, name: source.name };
   if (fresh && allFilms(fresh).length) {
-    return { data: fresh, info: { ...info, status: signature(fresh, now) === signature(old, now) ? 'same' : 'new', at: now } };
+    const data = keepFailedCinemaShows(fresh, old, fresh.failedCinemaIds);
+    const status = fresh.failedCinemaIds?.length
+      ? 'partial'
+      : signature(data, now) === signature(old, now) ? 'same' : 'new';
+    return { data, info: { ...info, status, failed: fresh.failedCinemaIds?.length || 0, at: now } };
   }
   return {
     data: {

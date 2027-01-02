@@ -158,6 +158,9 @@ details::details-content { opacity: 0; transition: opacity 0.22s ease-out; }
 details[open]::details-content { opacity: 1; }
 
 .cinemas { display: grid; gap: 8px; }
+.cinemas--scroll { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.cinemas--scroll::-webkit-scrollbar { display: none; }
+.cinemas--scroll .cinema { flex: 0 0 min(82vw, 320px); }
 .cinema { --x: calc(100% - 88px); display: grid; grid-template-columns: 1fr 88px; align-items: center; height: 64px; border-radius: 16px; background: var(--card); -webkit-mask: radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000); mask-composite: intersect; }
 .cinema:focus-visible { outline-offset: -4px; }
 .cinema[aria-pressed='true']:focus-visible { outline-color: var(--on); }
@@ -169,12 +172,22 @@ details[open]::details-content { opacity: 1; }
 .cinema b { height: 40px; margin-left: -1px; border-left: 2px dashed var(--line); display: grid; align-content: center; text-align: center; font-size: 1.375rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .cinema small { margin-top: 3px; }
 .cinema[aria-pressed='true'] b { border-color: color-mix(in srgb, var(--on) 56%, transparent); }
+.cinema-settings__intro { margin-top: 12px; color: var(--muted); }
+.cinema-city-select { align-items: stretch; flex-direction: column; gap: 4px; margin-top: 20px; }
+.cinema-city-select select { width: 100%; min-width: 0; border: 0; background: transparent; color: inherit; font-size: 1.0625rem; }
+.cinema-settings__section { margin-top: 28px; }
+.cinema-settings__heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.cinema-settings__heading p { margin-top: 4px; color: var(--muted); }
+.cinema-settings__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cinema-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; margin-top: 12px; }
+.cinema-choice { text-align: left; }
+.cinema-choice > span { flex: 1; }
 
 /* wyszukiwarka i dni zostają u góry; po odjechaniu dużych kafelków dochodzą małe. Wysokość się nie zmienia, więc lista nie skacze. */
 #controls { display: contents; }
 .bar { position: sticky; top: var(--safe-t); z-index: 10; margin: 12px calc(var(--pad) * -1) 0; padding: 8px var(--pad); background: var(--bg); }
 .bar__row { display: flex; gap: 8px; }
-.bar .option { flex: 1; min-height: 46px; padding: 0 12px; gap: 8px; }
+.bar .option { flex: 1 1 0; min-width: 100px; min-height: 46px; padding: 0 12px; gap: 8px; }
 .bar .days { margin-top: 8px; }
 .bar .day { width: 60px; height: 62px; font-size: 1.25rem; }
 .bar .day--all { width: 88px; font-size: 0.875rem; }
@@ -182,7 +195,8 @@ details[open]::details-content { opacity: 1; }
 #controls > .tools .option { min-height: 46px; padding: 5px 10px; font-size: 0.875rem; }
 #controls > .tools .option svg { width: 20px; height: 20px; }
 #controls > .tools .option small { display: inline; margin-right: 4px; font-size: 0.75rem; line-height: 1.15; }
-.minis { display: none; gap: 6px; }
+.minis { display: none; flex: 0 1 218px; min-width: 0; max-width: 218px; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.minis::-webkit-scrollbar { display: none; }
 .is-stuck .minis { display: flex; }
 .mini { flex: none; width: 50px; height: 46px; border-radius: 12px; background: var(--card); display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 0.6875rem; font-weight: 600; line-height: 1.1; }
 .mini svg { width: 20px; height: 20px; }
@@ -232,10 +246,15 @@ details[open]::details-content { opacity: 1; }
 .ticket__top { display: block; flex: 1; padding: 14px; border-radius: 18px 18px 0 0; background: var(--card); -webkit-mask: radial-gradient(circle 9px at 0 100%, #0000 97%, #000), radial-gradient(circle 9px at 100% 100%, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 100%, #0000 97%, #000), radial-gradient(circle 9px at 100% 100%, #0000 97%, #000); mask-composite: intersect; }
 .ticket__bottom { position: relative; display: block; padding: 14px; border-radius: 0 0 18px 18px; background: var(--card); -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000), radial-gradient(circle 9px at 100% 0, #0000 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000), radial-gradient(circle 9px at 100% 0, #0000 97%, #000); mask-composite: intersect; }
 .ticket__bottom::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 2px dashed var(--line); }
+.ticket__summary { margin: 0 0 8px; color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.ticket__cinemas--scroll { max-height: 320px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+.ticket__cinemas--scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.ticket__cinema-group { display: flow-root; }
 .ticket [data-open] { cursor: pointer; }
 .ticket__cinema { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 0.875rem; font-weight: 600; }
+.ticket__cinema-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticket__cinema .cinema-logo { width: 20px; height: 20px; padding: 1px; border-radius: 6px; }
-.ticket__cinema:first-child { margin-top: 2px; }
+.ticket__cinema:first-child { margin-top: 14px; }
 .ticket-view-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ticket-view-tools .option { justify-content: center; gap: 8px; padding: 8px; font-size: 0.875rem; }
 .ticket-view-tools .option svg { width: 20px; height: 20px; color: currentColor; }
@@ -607,7 +626,9 @@ details[open]::details-content { opacity: 1; }
 .month__day b { position: absolute; top: 3px; left: 3px; min-width: 20px; padding: 0 4px; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; line-height: 1.25rem; text-align: center; color: var(--muted); }
 .month__day.is-today b { background: var(--blue); color: var(--on); }
 button.month__day b, .month__day i { background: rgb(0 0 0 / 0.75); color: #fff; }
-.month__day i { position: absolute; right: 3px; bottom: 3px; padding: 0 5px; border-radius: 6px; font-size: 0.75rem; font-style: normal; font-weight: 600; line-height: 1.125rem; }
+.month__day i { position: absolute; right: 3px; bottom: 3px; display: grid; justify-items: center; gap: 0; padding: 2px 4px; border-radius: 6px; font-size: 0.75rem; font-style: normal; font-weight: 600; line-height: 1rem; }
+.month__day i b { position: static; min-width: 0; padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; }
+.month__day i small { color: inherit; font-size: 0.5625rem; line-height: 1; white-space: nowrap; }
 .month__day[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 @media (max-width: 430px) {
@@ -639,7 +660,7 @@ button.month__day b, .month__day i { background: rgb(0 0 0 / 0.75); color: #fff;
 }
 
 /* ───────── Menu dolne ───────── */
-.tabs { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 120px)); justify-content: center; padding: 0 6px var(--safe-b); background: var(--bar); border-top: 1px solid var(--line); }
+.tabs { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(6, minmax(0, 120px)); justify-content: center; padding: 0 6px var(--safe-b); background: var(--bar); border-top: 1px solid var(--line); }
 .tab { position: relative; height: var(--tabs-h); font-size: clamp(0.6875rem, 3.2vw, 0.75rem); font-weight: 500; line-height: 1.2; color: var(--muted); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .tab .calendar-day-icon { fill: currentColor; stroke: none; font-size: 0.5rem; font-weight: 700; text-anchor: middle; }
@@ -662,13 +683,17 @@ button.month__day b, .month__day i { background: rgb(0 0 0 / 0.75); color: #fff;
 }
 
 @media (max-width: 360px) {
-  .tab { font-size: 0.65625rem; letter-spacing: -0.02em; }
+  .tab { font-size: 0.625rem; letter-spacing: -0.03em; }
   .tabs { padding-inline: 2px; }
   [data-glass] .tabs { inset-inline: 6px; padding: 4px 2px; }
 }
 
 @media (min-width: 700px) {
   .cinemas { grid-template-columns: repeat(3, 1fr); }
+  .cinemas--scroll .cinema { flex-basis: calc((100% - 8px) / 2); }
+}
+@media (min-width: 900px) {
+  .cinemas--scroll .cinema { flex-basis: calc((100% - 16px) / 3); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

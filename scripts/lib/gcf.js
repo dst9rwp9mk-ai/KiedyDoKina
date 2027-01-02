@@ -32,14 +32,12 @@ function parseList(html, halls) {
   for (const block of html.split('<div class="film-width">').slice(1)) {
     const href = /<a href="(\/repertuar\/[^"]+)"\s+title="([^"]*)"/.exec(block);
     if (!href) continue;
-    const img = /<img class="image-film" src="([^"]+)"/.exec(block);
     const dir = /<div class="sub-text">\s*re[żz]\.?:?\s*([^<]*)</.exec(block);
     const time = /details-time">([^<]*)</.exec(block);
     const prem = /details-premiere">\s*Premiera\s*([\d-]+)/.exec(block);
     items.push({
       slug: href[1].replace('/repertuar/', '').replace(/\/$/, ''),
       rawTitle: clean(href[2]),
-      poster: img ? decodeEntities(img[1]) : null,
       directors: splitPeople(dir?.[1]),
       duration: parseDuration(time?.[1]),
       premiereDate: prem?.[1] || null,
@@ -96,7 +94,6 @@ function parseDetail(html) {
     const url = decodeEntities(m[1]);
     screenings.push({ t: `${m[2]}T${m[3]}`, url, eventId: /event_id=(\d+)/.exec(url)?.[1] || null });
   }
-  const poster = /<img class="photo-film-box-film" src="([^"]+)"/.exec(main)?.[1] || null;
   const trailer = /class="sub-youtube" data-id="([^"]+)"/.exec(main)?.[1] || null;
 
   const cStart = main.indexOf('content-film');
@@ -118,7 +115,7 @@ function parseDetail(html) {
       paragraphs.push(line);
     }
   }
-  return { screenings, poster: poster ? decodeEntities(poster) : null, trailer, meta, description: paragraphs.join('\n\n').trim() || null };
+  return { screenings, trailer, meta, description: paragraphs.join('\n\n').trim() || null };
 }
 
 export async function scrapeGcf(log = console.log) {
@@ -171,8 +168,6 @@ export async function scrapeGcf(log = console.log) {
       country: clean(prod.replace(/,?\s*(19|20)\d{2}.*$/, '')) || null,
       year,
       description: d.description,
-      poster: it.poster || d.poster,
-      posterLarge: d.poster,
       trailer: d.trailer,
       premiereDate: it.premiereDate,
       url: `${BASE}/repertuar/${it.slug}`,

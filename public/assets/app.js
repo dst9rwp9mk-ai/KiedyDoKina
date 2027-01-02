@@ -2,15 +2,21 @@
 import { accentHtml, applyAccent, bindWheel, setAccent } from './accent.js';
 import { EXACT_LABELS, LABELS, exactLabelKey, labelKind } from './labels.js';
 import { premiereCalendar } from './premieres.js';
-import { filterBySelectedCinemas } from './screenings.js';
+import { filterByCityAndCinemas } from './screenings.js';
 import { addTicket, exportTickets, getTicketPoster, hasTicket, importTickets, removeTicket, setTicketDay, setTicketMonth, setTicketView, setWatched, ticketKey, ticketsHtml, toggleTicketStats, updateTicketMonthsSticky } from './tickets.js';
 import { $, $$, MON, MON_GEN, NOW, TODAY, WD_LONG, addDays, dayLong, dayShort, diffDays, esc, img, mins, nf, norm, nowWarsaw, parts, plural, reduced, relDay, setHtml, store, tick } from './util.js';
 
 /* ───────── Stan ───────── */
+const legacyCinemas = store.get('cinemas', []);
+const savedAvailableCinemas = store.get('availableCinemas', null);
+const savedActiveCinemas = store.get('activeCinemas', null);
 const S = {
   view: 'repertuar',
   day: null, // 'all' albo data
-  cinemas: new Set(store.get('cinemas', [])),
+  city: store.get('cinemaCity', ''),
+  availableCinemas: new Set(Array.isArray(savedAvailableCinemas) ? savedAvailableCinemas : Array.isArray(legacyCinemas) ? legacyCinemas : []),
+  cinemas: new Set(Array.isArray(savedActiveCinemas) ? savedActiveCinemas : Array.isArray(legacyCinemas) ? legacyCinemas : []),
+  allCinemas: store.get('allCinemas', !Array.isArray(legacyCinemas) || legacyCinemas.length === 0),
   fmt: new Set(),
   lang: new Set(),
   tod: new Set(),
@@ -53,6 +59,14 @@ let DAYS = [];
 let ENDED_TODAY = false;
 let CIN = {};
 const byId = new Map();
+const cityCinemas = () => DATA.cinemas.filter((cinema) => cinema.city === S.city);
+function saveCinemaPreferences() {
+  store.set('cinemaCity', S.city);
+  store.set('availableCinemas', [...S.availableCinemas]);
+  store.set('activeCinemas', [...S.cinemas]);
+  store.set('allCinemas', S.allCinemas);
+  store.set('cinemas', [...S.availableCinemas]);
+}
 
 const TOD = { rano: [0, 12 * 60], popoludnie: [12 * 60, 17 * 60], wieczor: [17 * 60, 21 * 60], noc: [21 * 60, 24 * 60] };
 const TOD_LABEL = { rano: ['Rano', 'do 12'], popoludnie: ['Popołudnie', '12–17'], wieczor: ['Wieczór', '17–21'], noc: ['Noc', 'od 21'] };
@@ -67,6 +81,10 @@ const LAYOUTS = [
 ];
 const shortCinema = (id) => (id === 'gcf' ? 'GCF Gdynia' : CIN[id].name);
 const showCount = (n) => `${nf.format(n)} ${plural(n, 'seans', 'seanse', 'seansów')}`;
+const screeningSummary = (shows) => {
+  const cinemas = new Set(shows.map((show) => show.c)).size;
+  return `${showCount(shows.length)} · ${nf.format(cinemas)} ${plural(cinemas, 'kino', 'kina', 'kin')}`;
+};
 const titles = (n) => `${n} ${plural(n, 'tytuł', 'tytuły', 'tytułów')}`;
 if (!LAYOUTS.some(([key]) => key === S.layout)) S.layout = 'list';
 if (typeof S.calendarMonth !== 'string') S.calendarMonth = '';
@@ -77,7 +95,29 @@ function prepare(data) {
   tick();
   $('#repertoire-day').textContent = parts(TODAY).day;
   CIN = Object.fromEntries(data.cinemas.map((c, i) => [c.id, { ...c, order: i }]));
-  for (const id of [...S.cinemas]) if (!CIN[id]) S.cinemas.delete(id);
+  const cityNames = new Set(data.cinemas.map((cinema) => cinema.city));
+  const oldSelection = Array.isArray(savedAvailableCinemas) ? savedAvailableCinemas : Array.isArray(legacyCinemas) ? legacyCinemas : [];
+  if (!cityNames.has(S.city)) S.city = CIN[oldSelection.find((id) => CIN[id])]?.city || '';
+  if (S.city) {
+    const cityIds = data.cinemas.filter((cinema) => cinema.city === S.city).map((cinema) => cinema.id);
+    const configured = Array.isArray(savedAvailableCinemas) || (Array.isArray(legacyCinemas) && legacyCinemas.length > 0);
+    S.availableCinemas = new Set(configured ? oldSelection.filter((id) => CIN[id]?.city === S.city) : cityIds);
+    if (Array.isArray(savedActiveCinemas)) {
+      S.cinemas = new Set(savedActiveCinemas.filter((id) => CIN[id]?.city === S.city && S.availableCinemas.has(id)));
+    } else if (Array.isArray(legacyCinemas) && legacyCinemas.length) {
+      S.cinemas = new Set(legacyCinemas.filter((id) => CIN[id]?.city === S.city));
+      S.allCinemas = false;
+    } else {
+      S.cinemas.clear();
+      S.allCinemas = true;
+    }
+    if (!Array.isArray(savedActiveCinemas) && S.availableCinemas.size === 0) S.allCinemas = true;
+  } else {
+    S.availableCinemas.clear();
+    S.cinemas.clear();
+    S.allCinemas = true;
+  }
+  saveCinemaPreferences();
   byId.clear();
   FILMS = [];
   const days = new Set();
@@ -120,10 +160,13 @@ const offKinds = (s) => s.kinds.filter((k) =>
 );
 const isHidden = (s) => offKinds(s).length > 0;
 const activeDay = () => (S.q ? 'all' : S.day);
-const detailScreenings = (f) => filterBySelectedCinemas(f.sc || [], S.cinemas);
+const detailScreenings = (f) => {
+  return filterByCityAndCinemas(f.sc || [], CIN, S.city, S.cinemas, S.allCinemas);
+};
 function screeningPass(s, day, ignoreCinema = false) {
   if (day !== 'all' && !s.t.startsWith(day)) return false;
-  if (!ignoreCinema && S.cinemas.size && !S.cinemas.has(s.c)) return false;
+  if (!S.city || CIN[s.c]?.city !== S.city) return false;
+  if (!ignoreCinema && !S.allCinemas && !S.cinemas.has(s.c)) return false;
   if (S.fmt.size && !(S.fmt.has(s.fmt) || (s.tech || []).some((x) => S.fmt.has(x)))) return false;
   if (S.lang.size && !S.lang.has(s.lang)) return false;
   if (S.tod.size) {
@@ -291,8 +334,9 @@ const PER_CINEMA = 3; // tyle najbliższych godzin na kino pokazuje karta, gdy w
 function filmCard({ f, shows: list }, day) {
   const all = day === 'all';
   const groups = showsByCinema(list);
+  const scrollCinemas = groups.length > 3;
   const times = groups
-    .map(([c, items]) => `<h4 class="ticket__cinema">${cinemaIcon(c)}${esc(shortCinema(c))}</h4><div class="times">${(all ? items.slice(0, PER_CINEMA) : items).map((s) => timeChip(f, s, { withDay: all })).join('')}</div>`)
+    .map(([c, items]) => `<div class="ticket__cinema-group"><h4 class="ticket__cinema">${cinemaIcon(c)}<span class="ticket__cinema-name">${esc(shortCinema(c))}</span></h4><div class="times">${(all ? items.slice(0, PER_CINEMA) : items).map((s) => timeChip(f, s, { withDay: all })).join('')}</div></div>`)
     .join('');
   const more = all && groups.some(([, items]) => items.length > PER_CINEMA) ? `<button class="btn btn--wide" data-open="${f.id}">Wszystkie seanse (${list.length})</button>` : '';
   const mine = mineBadge(f, list, all);
@@ -313,7 +357,7 @@ function filmCard({ f, shows: list }, day) {
       </div>
       ${favBtn(f.id)}
     </div>
-    <div class="ticket__bottom">${times}${more}</div>
+    <div class="ticket__bottom"><p class="ticket__summary">${screeningSummary(list)}</p><div class="ticket__cinemas${scrollCinemas ? ' ticket__cinemas--scroll' : ''}" role="region" aria-label="${scrollCinemas ? 'Seanse w kinach, przewiń pionowo aby zobaczyć kolejne' : 'Seanse w kinach'}"${scrollCinemas ? ' tabindex="0"' : ''}>${times}</div>${more}</div>
   </article>`;
 }
 const filmTile = ({ f, shows: list }, day) => {
@@ -330,7 +374,7 @@ const filmTile = ({ f, shows: list }, day) => {
         <span class="tile__top-body">
           <h3>${esc(f.title)}</h3>
           ${rateLine(f)}
-          <span class="meta">${showCount(list.length)}</span>
+          <span class="meta">${screeningSummary(list)}</span>
         </span>
       </button>
       <div class="tile__bottom"><span class="badges">${mine}</span></div>
@@ -343,7 +387,7 @@ const filmTile = ({ f, shows: list }, day) => {
       <span class="tile__top-body">
         <h3>${esc(f.title)}</h3>
         ${rateLine(f)}
-        <span class="meta">${showCount(list.length)}</span>
+        <span class="meta">${screeningSummary(list)}</span>
       </span>
     </span>
     <span class="tile__bottom">${labels ? `<span class="badges">${labels}</span>` : ''}</span>
@@ -407,7 +451,12 @@ function cinemaIcon(id) {
 /** Małe kafelki kin w przyklejonym pasku. */
 function miniCinemasHtml() {
   const mini = (id, short, label, on) => `<button class="mini" data-cinema="${id}" aria-pressed="${on}" aria-label="${esc(label)}">${cinemaIcon(id)}<span>${esc(short)}</span></button>`;
-  return mini('all', 'Kina', 'Wszystkie kina', !S.cinemas.size) + DATA.cinemas.map((c) => mini(c.id, shortCinema(c.id).split(' ')[0], shortCinema(c.id), S.cinemas.has(c.id))).join('');
+  if (!S.city) return '';
+  const allLabel = `Wszystkie kina w mieście ${S.city}`;
+  return mini('all', 'Kina', allLabel, S.allCinemas) + cityCinemas()
+    .filter((cinema) => S.availableCinemas.has(cinema.id))
+    .map((cinema) => mini(cinema.id, shortCinema(cinema.id).split(' ')[0], shortCinema(cinema.id), !S.allCinemas && S.cinemas.has(cinema.id)))
+    .join('');
 }
 /** Gdy duże kafelki kin odjadą nad krawędź, przyklejony pasek pokazuje małe. */
 function updateStuckBar() {
@@ -423,6 +472,7 @@ function toResults() {
   if ($('#bar').classList.contains('is-stuck')) $('#summary').scrollIntoView();
 }
 function cinemaTilesHtml(day) {
+  if (!S.city) return '';
   const counts = {};
   let total = 0;
   for (const { shows: list } of visible(day, true))
@@ -432,7 +482,28 @@ function cinemaTilesHtml(day) {
     }
   const tile = (id, label, n, on) =>
     `<button class="cinema" data-cinema="${id}" aria-pressed="${on}"><span>${cinemaIcon(id)}${esc(label)}</span><b>${n}<small>${plural(n, 'seans', 'seanse', 'seansów')}</small></b></button>`;
-  return tile('all', 'Wszystkie kina', total, !S.cinemas.size) + DATA.cinemas.map((c) => tile(c.id, shortCinema(c.id), counts[c.id] || 0, S.cinemas.has(c.id))).join('');
+  return tile('all', 'Wszystkie kina', total, S.allCinemas) + cityCinemas()
+    .filter((cinema) => S.availableCinemas.has(cinema.id))
+    .map((cinema) => tile(cinema.id, shortCinema(cinema.id), counts[cinema.id] || 0, !S.allCinemas && S.cinemas.has(cinema.id)))
+    .join('');
+}
+function renderCinemaSettings() {
+  const cities = [...new Set(DATA.cinemas.map((cinema) => cinema.city))].sort((a, b) => a.localeCompare(b, 'pl'));
+  const choices = cityCinemas();
+  const selectedCount = choices.filter((cinema) => S.availableCinemas.has(cinema.id)).length;
+  const cityOptions = cities.map((city) => `<option value="${esc(city)}"${city === S.city ? ' selected' : ''}>${esc(city)}</option>`).join('');
+  const cinemaOptions = choices.map((cinema) => `<button class="option cinema-choice" data-managed-cinema="${cinema.id}" aria-pressed="${S.availableCinemas.has(cinema.id)}">
+      ${cinemaIcon(cinema.id)}<span>${esc(cinema.name)}<small>${esc(cinema.address || cinema.place || cinema.city)}</small></span>
+    </button>`).join('');
+  $('#view-kina').innerHTML = `<h1>Kina</h1>
+    <p class="cinema-settings__intro">Wybierz miasto, a następnie kina, które chcesz mieć dostępne w repertuarze. Ustawienia dotyczą jednego miasta naraz.</p>
+    <label class="option cinema-city-select"><span>Miasto</span><select id="cinema-city" aria-label="Wybierz miasto"><option value="">Wybierz miasto</option>${cityOptions}</select></label>
+    ${S.city ? `<section class="cinema-settings__section">
+      <div class="cinema-settings__heading"><div><h2>Kina — ${esc(S.city)}</h2><p>Wybrano ${selectedCount} z ${choices.length} kin</p></div>
+        <div class="cinema-settings__actions"><button class="btn" data-managed-all="all">Wybierz wszystkie</button><button class="btn" data-managed-all="none">Wyczyść wybór</button></div>
+      </div>
+      <div class="cinema-choices" role="group" aria-label="Wybierz kina">${cinemaOptions || '<p class="note">Brak kin w tym mieście.</p>'}</div>
+    </section>` : '<div class="empty"><h3>Najpierw wybierz miasto</h3><p>Po wybraniu miasta możesz zaznaczyć jedno lub więcej kin.</p></div>'}`;
 }
 const isOn = (key, v) => (S[key] instanceof Set ? S[key].has(v) : String(S[key]) === v);
 function filtersHtml() {
@@ -504,11 +575,12 @@ function repertoireCalendar(day, list) {
     const { day: number, m, wd } = parts(date);
     const films = byDay.get(date) || [];
     const count = films.reduce((total, film) => total + film.shows.length, 0);
+    const cinemas = new Set(films.flatMap((film) => film.shows.map((show) => show.c))).size;
     const today = date === TODAY ? ' is-today' : '';
     const start = date === first ? ` style="grid-column-start:${((wd + 6) % 7) + 1}"` : '';
     const covers = films.length ? `<span class="ticket-calendar__covers">${films.slice(0, 3).map(({ f }) => img(f.poster)).join('')}</span>` : '';
-    const label = count ? `${esc(dayLong(date))}, ${showCount(count)}` : `${esc(dayLong(date))}, obecnie brak seansów`;
-    cells.push(`<button class="month__day${today}" data-day="${date}" aria-pressed="${date === day}" aria-label="${label}"${start}>${covers}<b>${number}</b>${count ? `<i>${nf.format(count)}</i>` : ''}</button>`);
+    const label = count ? `${esc(dayLong(date))}, ${screeningSummary(films.flatMap((film) => film.shows))}` : `${esc(dayLong(date))}, obecnie brak seansów`;
+    cells.push(`<button class="month__day${today}" data-day="${date}" aria-pressed="${date === day}" aria-label="${label}"${start}>${covers}<b>${number}</b>${count ? `<i><b>${nf.format(count)}</b><small>${nf.format(cinemas)} ${plural(cinemas, 'kino', 'kina', 'kin')}</small></i>` : ''}</button>`);
   }
   const arrow = (target, label, path) => `<button class="btn" ${target ? `data-repertoire-month="${target}"` : 'disabled'} aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
   const endedToday = day === TODAY && ENDED_TODAY;
@@ -529,8 +601,10 @@ function renderResults() {
   const day = activeDay();
   const list = visible(day);
   const total = list.reduce((n, x) => n + x.shows.length, 0);
+  const cinemas = new Set(list.flatMap((film) => film.shows.map((show) => show.c))).size;
   const n = filterCount();
   setHtml($('#cinemas'), cinemaTilesHtml(day));
+  $('#cinemas').classList.toggle('cinemas--scroll', S.city && cityCinemas().filter((cinema) => S.availableCinemas.has(cinema.id)).length + 1 > 3);
   setHtml($('#minis'), miniCinemasHtml());
   $('#sort-label').textContent = SORT_LABEL[S.sort];
   const layout = LAYOUTS.find(([key]) => key === S.layout) || LAYOUTS[0];
@@ -541,12 +615,15 @@ function renderResults() {
   $('#filters-n').textContent = n;
   $('#filters-show').textContent = list.length ? `Pokaż ${showCount(total)}` : 'Brak pasujących seansów';
   renderHero(S.q || n || !shown('hero') ? [] : list);
-  setHtml($('#summary'), `<h2>${S.q ? `Wyniki dla „${esc(S.q)}”` : day === 'all' ? 'Wszystkie dni' : esc(dayLong(day))}</h2><p>${titles(list.length)}, ${showCount(total)}${S.q ? ' we wszystkich dniach' : ''}</p>${hiddenNotice(day)}`);
+  setHtml($('#summary'), S.city
+    ? `<h2>${S.q ? `Wyniki dla „${esc(S.q)}”` : day === 'all' ? 'Wszystkie dni' : esc(dayLong(day))}</h2><p>${titles(list.length)}, ${showCount(total)} · ${nf.format(cinemas)} ${plural(cinemas, 'kino', 'kina', 'kin')}${S.q ? ' we wszystkich dniach' : ''}</p>${hiddenNotice(day)}`
+    : '<h2>Wybierz miasto</h2><p>Repertuar pokaże seanse z wybranego miasta.</p>');
   const root = $('#results');
   root.dataset.layout = S.layout;
   setHtml(root, resultsHtml(list, day));
 }
 function resultsHtml(list, day) {
+  if (!S.city) return '<div class="empty"><h3>Wybierz miasto i kina</h3><p>Repertuar nie łączy kin z różnych miast.</p><button class="btn btn--p btn--wide" data-view="kina">Wybierz miasto</button></div>';
   if (S.layout === 'calendar') return repertoireCalendar(day, list);
   if (!list.length) {
     if (day === TODAY && ENDED_TODAY) return '<div class="empty"><h3>Brak już dostępnych seansów</h3><p>Sprawdź inne dni.</p></div>';
@@ -825,9 +902,10 @@ function dataStatus() {
   return `Dane z dnia <b>${esc(date)}</b>${failed}${stale}`;
 }
 // kina, dla których ostatnie pobranie nie przyniosło nowych seansów
-function sourceStatus({ name, status, reason, at }) {
+function sourceStatus({ name, status, reason, at, failed }) {
   if (status === 'same') return `<span>${esc(name)}: repertuar bez zmian</span>`;
   if (status === 'new') return '';
+  if (status === 'partial') return `<span class="stale">${esc(name)}: nie udało się pobrać repertuaru z ${nf.format(failed || 0)} kin; zachowano poprzednie seanse tam, gdzie to możliwe</span>`;
   const why = reason === 'error' ? 'nie udało się pobrać repertuaru' : 'kino nie podało nowego repertuaru';
   if (status === 'empty') return `<span class="stale">${esc(name)}: ${why}, a poprzedniego już nie ma</span>`;
   const date = new Date(`${at.slice(0, 10)}T${at.slice(11, 16)}:00`).toLocaleString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -838,8 +916,8 @@ function dataSettingsHtml() {
   return `<div class="settings-data-details">
     <p class="note" role="status">${dataStatus()}</p>
     ${(DATA.sources || []).map(sourceStatus).join('')}
-    <span><b>${st.films}</b> tytułów · <b>${nf.format(st.screenings)}</b> seansów · oceny Filmweb dla <b>${st.filmweb.matched}</b>, Metacritic dla <b>${st.metacritic?.matched || 0}</b>, Rotten Tomatoes dla <b>${st.rottenTomatoes?.matched || 0}</b> pozycji</span>
-    <span>Źródła: <a href="https://helios.pl" target="_blank" rel="noopener">helios.pl</a>, <a href="https://gcf.org.pl/kino-studyjne/" target="_blank" rel="noopener">gcf.org.pl</a>, <a href="https://www.filmweb.pl" target="_blank" rel="noopener">filmweb.pl</a>, <a href="https://www.metacritic.com" target="_blank" rel="noopener">metacritic.com</a>, <a href="https://www.rottentomatoes.com" target="_blank" rel="noopener">rottentomatoes.com</a>. Godziny mogą się zmienić — przed wyjściem sprawdź stronę kina.</span></div>`;
+    <span><b>${st.films}</b> tytułów · <b>${nf.format(st.screenings)}</b> seansów · oceny i plakaty są wyłączone</span>
+    <span>Źródła: repertuary kin z katalogu (${Object.keys(CIN).length} placówek). Oceny i plakaty są obecnie pomijane. Godziny mogą się zmienić — przed wyjściem sprawdź stronę kina.</span></div>`;
 }
 function renderSettingsData() {
   const content = $('#settings-data');
@@ -937,7 +1015,7 @@ function scoresHtml(f) {
   const sources = [['fw', 'Filmweb', filmwebHtml], ['mc', 'Metacritic', metacriticHtml], ['rt', 'Rotten Tomatoes', rottenTomatoesHtml]].filter(([key]) => shown(key));
   const found = sources.some(([key]) => f[key]);
   if (!sources.length || (!found && f.kind === 'wydarzenie')) return '';
-  if (!found && sources.length > 1) return `<details class="sec detail-section" open><summary><h2>Oceny</h2></summary><p class="note score-not-found">${sources.map(([key, name]) => `<span>${scoreSourceIcon(key, f)}${name}</span>`).join('')} — nie znaleziono tego tytułu.</p></details>`;
+  if (!found) return '';
   const tabs = sources.map(([key, name], i) => `<button class="option" data-rates="${i}" aria-pressed="${!i}">${scoreTabIcon(key)}${name}</button>`).join('');
   return `<details class="sec detail-section" open><summary><h2>Oceny</h2></summary>${sources.length > 1 ? `<div class="options">${tabs}</div>` : ''}
     <div class="rates" id="rates">${sources.map(([key, name, html]) => {
@@ -981,7 +1059,7 @@ function sheetHtml(f) {
   const screenings = detailScreenings(f);
   const hasShows = screenings.length > 0;
   const cinemas = hasShows ? new Set(screenings.map((s) => s.c)).size : 0;
-  const firstShow = screenings[0]?.t.slice(0, 10) || (!S.cinemas.size ? f.firstShow || f.sc?.[0]?.t.slice(0, 10) : null);
+  const firstShow = screenings[0]?.t.slice(0, 10) || (!S.city ? f.firstShow || f.sc?.[0]?.t.slice(0, 10) : null);
   const premiereDate = f.polishPremiereDate;
   const worldPremiereDate = f.worldPremiereDate;
   const screenStart = firstShow || premiereDate;
@@ -1019,7 +1097,7 @@ function sheetHtml(f) {
         <div class="film__body"><h2 class="sheet__title">${esc(f.title)}</h2>${f.originalTitle ? `<p class="meta">${esc(f.originalTitle)}</p>` : ''}<p class="meta">${esc(facts.join(', '))}</p>${rateLine(f, true)}</div></div>
       ${badges ? `<div class="badges">${badges}</div>` : ''}
       <div class="actions">${f.trailer ? `<button class="btn btn--p" data-trailer-play="${esc(f.trailer)}">Zwiastun</button>` : ''}${byId.get(f.id)?.sc ? `<button class="btn" data-fav="${f.id}" aria-pressed="${S.favs.has(f.id)}">${HEART}<span>${S.favs.has(f.id) ? 'Na mojej liście' : 'Chcę zobaczyć'}</span></button>` : ''}</div>
-      <section class="sec"><h2>Seanse</h2>${hasShows ? `<div class="days" id="sched-days" role="tablist" aria-label="Dzień">${daysHtml(sheetDay, { all: false, source: [{ ...f, sc: screenings }] })}</div><div class="sched" id="sched-list">${scheduleHtml(f)}</div><div class="schedule-actions"><button class="btn" id="cal-open">${CALENDAR}<span>Dodaj do kalendarza</span></button><button class="btn" id="ticket-open">${TICKET_ICON}<span>Dodaj do Biletów</span></button></div>` : `<p class="note">${S.cinemas.size ? 'Brak seansów w wybranym kinie.' : 'Seanse nie są jeszcze w sprzedaży. Repertuar pojawi się bliżej premiery.'}</p>`}</section>
+      <section class="sec"><h2>Seanse</h2>${hasShows ? `<div class="days" id="sched-days" role="tablist" aria-label="Dzień">${daysHtml(sheetDay, { all: false, source: [{ ...f, sc: screenings }] })}</div><div class="sched" id="sched-list">${scheduleHtml(f)}</div><div class="schedule-actions"><button class="btn" id="cal-open">${CALENDAR}<span>Dodaj do kalendarza</span></button><button class="btn" id="ticket-open">${TICKET_ICON}<span>Dodaj do Biletów</span></button></div>` : `<p class="note">${S.city ? 'Brak seansów w wybranym mieście i kinach.' : 'Seanse nie są jeszcze w sprzedaży. Repertuar pojawi się bliżej premiery.'}</p>`}</section>
       ${plot || desc ? `<details class="sec detail-section" open><summary><h2>O filmie</h2></summary>${plot ? `<p>${esc(plot)}</p>` : ''}${desc && desc !== plot ? `<p class="desc" id="desc">${esc(desc)}</p><button class="btn btn--wide" id="desc-more" hidden>Rozwiń szczegóły filmu</button>` : ''}</details>` : ''}
       ${f.parts ? `<section class="sec"><h2>W programie</h2><p>${esc(f.parts.join(', '))}</p></section>` : ''}
       ${people.length ? `<details class="sec detail-section" open><summary><h2>Twórcy i wersje</h2></summary><dl class="card people">${people.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v.join(', '))}</dd>`).join('')}</dl></details>` : ''}
@@ -1213,7 +1291,7 @@ function openCalendar(mode) {
 }
 
 /* ───────── Widoki i nawigacja ───────── */
-const RENDER = { repertuar: () => (renderControls(), renderResults()), premiery: renderPremieres, bilety: renderTickets };
+const RENDER = { repertuar: () => (renderControls(), renderResults()), kina: renderCinemaSettings, premiery: renderPremieres, bilety: renderTickets };
 function setView(v) {
   if (v === 'ustawienia') {
     openSettings();
@@ -1264,7 +1342,8 @@ function resetFilters(all = false) {
   S.ticketToday = false;
   if (all) {
     S.cinemas.clear();
-    store.set('cinemas', []);
+    S.allCinemas = true;
+    saveCinemaPreferences();
     S.q = '';
     $('#q').value = '';
   }
@@ -1402,7 +1481,7 @@ function bind() {
     }
   }, true);
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-view],[data-day],[data-repertoire-month],[data-cinema],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,#appearance-reset,[data-mode],[data-score-type],[data-toggle],[data-appearance-pref],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-prem],[data-prem-mode],[data-label-cinema]');
+    const t = e.target.closest('[data-view],[data-day],[data-repertoire-month],[data-cinema],[data-managed-cinema],[data-managed-all],[data-f],[data-open],[data-fav],[data-close],[data-trailer-play],[data-rates],[data-cal],#sync,#cal-open,#ticket-open,#ticket-save,#cal-close,#layout,#filters-open,#filters-show,#clear-filters,#reset-all,#desc-more,#filters-close,#settings-open,#settings-close,#watched-toggle,#ticket-stats-toggle,#tickets-export,#tickets-import-merge,#tickets-import-replace,#appearance-reset,[data-mode],[data-score-type],[data-toggle],[data-appearance-pref],[data-accent],[data-ticket],[data-ticket-view],[data-ticket-month],[data-ticket-day],[data-watched],[data-drop],[data-prem],[data-prem-mode],[data-label-cinema]');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'tickets-export') return exportTicketBackup();
@@ -1537,9 +1616,42 @@ function bind() {
       store.set('repertoireMonth', S.calendarMonth);
       return rerender();
     }
+    if (d.managedCinema) {
+      if (CIN[d.managedCinema]?.city !== S.city) return;
+      S.availableCinemas.has(d.managedCinema) ? S.availableCinemas.delete(d.managedCinema) : S.availableCinemas.add(d.managedCinema);
+      S.cinemas.clear();
+      S.allCinemas = true;
+      saveCinemaPreferences();
+      renderCinemaSettings();
+      if (S.view === 'repertuar') renderResults();
+      return;
+    }
+    if (d.managedAll) {
+      S.availableCinemas = new Set(d.managedAll === 'all' ? cityCinemas().map((cinema) => cinema.id) : []);
+      S.cinemas.clear();
+      S.allCinemas = true;
+      saveCinemaPreferences();
+      renderCinemaSettings();
+      if (S.view === 'repertuar') renderResults();
+      return;
+    }
     if (d.cinema) {
-      S.cinemas = new Set(d.cinema === 'all' ? [] : [d.cinema]);
-      store.set('cinemas', [...S.cinemas]);
+      if (!S.city) return;
+      if (d.cinema === 'all') {
+        S.cinemas.clear();
+        S.allCinemas = true;
+      } else {
+        if (CIN[d.cinema]?.city !== S.city || !S.availableCinemas.has(d.cinema)) return;
+        if (S.allCinemas) {
+          S.cinemas = new Set([d.cinema]);
+          S.allCinemas = false;
+        } else if (S.cinemas.has(d.cinema)) {
+          S.cinemas.delete(d.cinema);
+        } else {
+          S.cinemas.add(d.cinema);
+        }
+      }
+      saveCinemaPreferences();
       renderResults();
       return toResults();
     }
@@ -1568,6 +1680,16 @@ function bind() {
 
   document.addEventListener('change', (e) => {
     const input = e.target;
+    if (input instanceof HTMLSelectElement && input.id === 'cinema-city') {
+      S.city = input.value;
+      S.availableCinemas = new Set(cityCinemas().map((cinema) => cinema.id));
+      S.cinemas.clear();
+      S.allCinemas = true;
+      saveCinemaPreferences();
+      renderCinemaSettings();
+      renderResults();
+      return;
+    }
     if (!(input instanceof HTMLInputElement) || input.id !== 'ticket-import-file') return;
     const [file] = input.files || [];
     const mode = input.dataset.ticketImportMode;
